@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Newsreader } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { siteConfig } from "@/data/site";
 import { formatDisplayDate, getAllPosts, getAllProjects } from "@/lib/content";
 import { SiteHeader } from "@/components/site-header";
@@ -108,6 +110,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
         <SiteFooter />
         <CommandPalette posts={posts} projects={projects} />
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
