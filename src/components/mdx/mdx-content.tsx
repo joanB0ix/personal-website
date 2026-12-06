@@ -12,7 +12,7 @@ interface CalloutProps {
   children: React.ReactNode;
 }
 
-function Callout({ type = "note", title, children }: CalloutProps) {
+export function Callout({ type = "note", title, children }: CalloutProps) {
   const label = title ?? type.toUpperCase();
   return (
     <aside className="my-6 rounded-md border border-border bg-bg-subtle px-4 py-3.5">
@@ -33,7 +33,7 @@ interface TerminalProps {
   children?: React.ReactNode;
 }
 
-function Terminal({ title = "zsh", command, output, children }: TerminalProps) {
+export function Terminal({ title = "zsh", command, output, children }: TerminalProps) {
   return (
     <div className="my-6 overflow-hidden rounded-md border border-border bg-bg-subtle">
       <div className="flex items-center justify-between border-b border-border bg-bg-elevated px-3.5 py-2 font-mono text-[11px] text-fg-subtle">
@@ -60,7 +60,7 @@ function Terminal({ title = "zsh", command, output, children }: TerminalProps) {
   );
 }
 
-function MdxLink({
+export function MdxLink({
   href = "",
   children,
   ...props

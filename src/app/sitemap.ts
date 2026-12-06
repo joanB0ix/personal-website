@@ -1,28 +1,17 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/data/site";
 import { getAllPosts, getCaseStudyProjects } from "@/lib/content";
+import { normalizeBaseUrl } from "@/lib/format";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = siteConfig.url.replace(/\/$/, "");
+  const baseUrl = normalizeBaseUrl(siteConfig.url);
   const posts = getAllPosts();
   const caseStudies = getCaseStudyProjects();
 
   const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: `${baseUrl}/`,
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/projects`,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/blog`,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
+    { url: `${baseUrl}/`, changeFrequency: "monthly", priority: 1 },
+    { url: `${baseUrl}/projects`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${baseUrl}/blog`, changeFrequency: "weekly", priority: 0.9 },
   ];
 
   const postRoutes: MetadataRoute.Sitemap = posts.map((post) => ({

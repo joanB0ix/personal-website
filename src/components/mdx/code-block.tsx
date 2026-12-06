@@ -1,24 +1,18 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Check, Copy } from "lucide-react";
+import { useCopyFeedback } from "@/hooks/use-copy-feedback";
 
 type PreProps = React.ComponentPropsWithoutRef<"pre">;
 
 export function CodeBlock({ children, className, ...props }: PreProps) {
   const preRef = useRef<HTMLPreElement>(null);
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyFeedback(1800);
 
-  const handleCopy = async () => {
-    const text = preRef.current?.innerText;
-    if (!text) return;
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Ignore clipboard permission failures
-    }
+  const handleCopy = () => {
+    const text = preRef.current?.textContent;
+    if (text) void copy(text);
   };
 
   return (

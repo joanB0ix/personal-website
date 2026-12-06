@@ -3,7 +3,12 @@ import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { siteConfig } from "@/data/site";
-import { formatDisplayDate, getAllPosts, getAllProjects } from "@/lib/content";
+import {
+  formatDisplayDate,
+  getAllPosts,
+  getAllProjects,
+  resolveProjectPrimaryLink,
+} from "@/lib/content";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CommandPalette } from "@/components/command-palette";
@@ -69,15 +74,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     date: formatDisplayDate(post.date),
   }));
 
-  const projects = getAllProjects().map((project) => ({
-    slug: project.slug,
-    title: project.title,
-    year: project.year,
-    href: project.hasCaseStudy
-      ? `/projects/${project.slug}`
-      : project.live ?? project.github ?? "/projects",
-    external: !project.hasCaseStudy && Boolean(project.live ?? project.github),
-  }));
+  const projects = getAllProjects().map((project) => {
+    const primary = resolveProjectPrimaryLink(project);
+    return {
+      slug: project.slug,
+      title: project.title,
+      year: project.year,
+      href: primary?.href ?? "/projects",
+      external: primary?.external ?? false,
+    };
+  });
 
   return (
     <html

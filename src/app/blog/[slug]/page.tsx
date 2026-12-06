@@ -8,32 +8,30 @@ import {
   getAdjacentPosts,
   getAllPosts,
   getPostBySlug,
+  isPostVisible,
 } from "@/lib/content";
+import { buildStaticSlugParams, isPlaceholderSlug } from "@/lib/routes";
 import { MdxContent } from "@/components/mdx/mdx-content";
 import { ShareBar } from "@/components/share-bar";
 import { TableOfContents } from "@/components/table-of-contents";
+import { TagBadge } from "@/components/ui/tag-badge";
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-  const posts = getAllPosts();
-  if (posts.length === 0) {
-    return [{ slug: "__placeholder__" }];
-  }
-  return posts.map((post) => ({ slug: post.slug }));
+  return buildStaticSlugParams(getAllPosts().map((post) => post.slug));
 }
 
 export async function generateMetadata({
   params,
 }: BlogPostPageProps): Promise<Metadata> {
   const { slug } = await params;
-  if (slug === "__placeholder__") return {};
+  if (isPlaceholderSlug(slug)) return {};
+
   const post = getPostBySlug(slug);
-  if (!post || (post.draft && process.env.NODE_ENV === "production")) {
-    return {};
-  }
+  if (!post || !isPostVisible(post)) return {};
 
   return {
     title: post.title,
@@ -58,12 +56,12 @@ export async function generateMetadata({
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
-  if (slug === "__placeholder__") {
+  if (isPlaceholderSlug(slug)) {
     notFound();
   }
-  const post = getPostBySlug(slug);
 
-  if (!post || (post.draft && process.env.NODE_ENV === "production")) {
+  const post = getPostBySlug(slug);
+  if (!post || !isPostVisible(post)) {
     notFound();
   }
 
@@ -102,12 +100,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             {post.tags.length > 0 ? (
               <div className="mt-5 flex flex-wrap gap-2">
                 {post.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded border border-border bg-bg-subtle px-2 py-0.5 font-mono text-[11px] text-fg-subtle"
-                  >
-                    #{tag}
-                  </span>
+                  <TagBadge key={tag}>#{tag}</TagBadge>
                 ))}
               </div>
             ) : null}

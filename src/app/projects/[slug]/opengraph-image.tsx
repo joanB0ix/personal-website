@@ -1,4 +1,5 @@
 import { getCaseStudyProjects, getProjectBySlug } from "@/lib/content";
+import { buildStaticSlugParams } from "@/lib/routes";
 import { OG_SIZE, renderOgCard } from "@/lib/og";
 
 export const alt = "Project case study preview";
@@ -6,11 +7,9 @@ export const size = OG_SIZE;
 export const contentType = "image/png";
 
 export async function generateStaticParams() {
-  const projects = getCaseStudyProjects();
-  if (projects.length === 0) {
-    return [{ slug: "__placeholder__" }];
-  }
-  return projects.map((project) => ({ slug: project.slug }));
+  return buildStaticSlugParams(
+    getCaseStudyProjects().map((project) => project.slug)
+  );
 }
 
 export default async function ProjectOpenGraphImage({

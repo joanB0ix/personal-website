@@ -1,4 +1,5 @@
 import { formatDisplayDate, getAllPosts, getPostBySlug } from "@/lib/content";
+import { buildStaticSlugParams } from "@/lib/routes";
 import { OG_SIZE, renderOgCard } from "@/lib/og";
 
 export const alt = "Blog post preview";
@@ -6,11 +7,7 @@ export const size = OG_SIZE;
 export const contentType = "image/png";
 
 export async function generateStaticParams() {
-  const posts = getAllPosts();
-  if (posts.length === 0) {
-    return [{ slug: "__placeholder__" }];
-  }
-  return posts.map((post) => ({ slug: post.slug }));
+  return buildStaticSlugParams(getAllPosts().map((post) => post.slug));
 }
 
 export default async function BlogOpenGraphImage({

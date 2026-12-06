@@ -1,22 +1,18 @@
 "use client";
 
-import { useState } from "react";
 import { Check, Copy, Mail } from "lucide-react";
+import { useCopyFeedback } from "@/hooks/use-copy-feedback";
 
 interface CopyEmailButtonProps {
   email: string;
 }
 
 export function CopyEmailButton({ email }: CopyEmailButtonProps) {
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyFeedback(2000);
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Fallback: open mail client if clipboard is blocked
+    const ok = await copy(email);
+    if (!ok) {
       window.location.href = `mailto:${email}`;
     }
   };
@@ -25,7 +21,7 @@ export function CopyEmailButton({ email }: CopyEmailButtonProps) {
     <div className="flex flex-wrap items-center gap-2.5">
       <button
         type="button"
-        onClick={handleCopy}
+        onClick={() => void handleCopy()}
         className="inline-flex items-center gap-2 rounded-md border border-border-strong bg-bg-subtle px-3.5 py-2 font-mono text-xs text-fg transition-colors hover:border-accent hover:text-accent"
       >
         {copied ? (

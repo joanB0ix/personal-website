@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/data/site";
+import { normalizeBaseUrl } from "@/lib/format";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = siteConfig.url.replace(/\/$/, "");
+  const baseUrl = normalizeBaseUrl(siteConfig.url);
   return {
     rules: {
       userAgent: "*",

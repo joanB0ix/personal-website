@@ -1,79 +1,126 @@
-export type ColorSchemePreference = "light" | "dark" | "light dark";
+export type ConcreteScheme = "light" | "dark";
+export type ColorSchemePreference = ConcreteScheme | "light dark";
 
-const STORAGE_KEY = "color-scheme";
+export const COLOR_SCHEME_STORAGE_KEY = "color-scheme";
 
-function getMetaElement(): HTMLMetaElement | null {
-  if (typeof document === "undefined") return null;
-  return document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+export interface ThemeAdapter {
+  readStored(): string | null;
+  writeStored(value: ConcreteScheme): void;
+  clearStored(): void;
+  prefersDark(): boolean;
+  setMetaContent(value: ColorSchemePreference): void;
 }
 
-export function getStoredScheme(): "light" | "dark" | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const value = window.localStorage.getItem(STORAGE_KEY);
+class BrowserThemeAdapter implements ThemeAdapter {
+  readStored(): string | null {
+    if (typeof window === "undefined") return null;
+    try {
+      return window.localStorage.getItem(COLOR_SCHEME_STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  writeStored(value: ConcreteScheme): void {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(COLOR_SCHEME_STORAGE_KEY, value);
+    } catch {
+      // Still apply to the document even if storage is unavailable
+    }
+  }
+
+  clearStored(): void {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.removeItem(COLOR_SCHEME_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  prefersDark(): boolean {
+    if (typeof window === "undefined") return false;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+
+  setMetaContent(value: ColorSchemePreference): void {
+    if (typeof document === "undefined") return;
+    const meta = document.querySelector<HTMLMetaElement>(
+      'meta[name="color-scheme"]'
+    );
+    if (meta) {
+      meta.content = value;
+    }
+  }
+}
+
+export class ThemeController {
+  constructor(private readonly adapter: ThemeAdapter) {}
+
+  getStoredScheme(): ConcreteScheme | null {
+    const value = this.adapter.readStored();
     return value === "light" || value === "dark" ? value : null;
-  } catch {
-    return null;
   }
-}
 
-export function getSystemScheme(): "light" | "dark" {
-  if (typeof window === "undefined") return "light";
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
-}
-
-export function getResolvedScheme(): "light" | "dark" {
-  return getStoredScheme() ?? getSystemScheme();
-}
-
-export function applyColorScheme(value: ColorSchemePreference): void {
-  const meta = getMetaElement();
-  if (meta) {
-    meta.content = value;
+  getSystemScheme(): ConcreteScheme {
+    return this.adapter.prefersDark() ? "dark" : "light";
   }
-}
 
-/**
- * Two-state toggle following modern dark-mode-toggle semantics:
- * - Target is the opposite of the currently rendered scheme.
- * - If target differs from system preference, store it literally.
- * - If target matches system preference, remove stored value so the site follows the OS again.
- */
-export function toggleColorScheme(): "light" | "dark" {
-  const rendered = getResolvedScheme();
-  const target: "light" | "dark" = rendered === "dark" ? "light" : "dark";
-  const system = getSystemScheme();
+  getResolvedScheme(): ConcreteScheme {
+    return this.getStoredScheme() ?? this.getSystemScheme();
+  }
 
-  try {
+  applyColorScheme(value: ColorSchemePreference): void {
+    this.adapter.setMetaContent(value);
+  }
+
+  /**
+   * Two-state toggle following modern dark-mode-toggle semantics:
+   * - Target is the opposite of the currently rendered scheme.
+   * - If target differs from system preference, persist it literally.
+   * - If target matches system preference, clear stored value to resume following OS.
+   */
+  toggle(): ConcreteScheme {
+    const rendered = this.getResolvedScheme();
+    const target: ConcreteScheme = rendered === "dark" ? "light" : "dark";
+    const system = this.getSystemScheme();
+
     if (target === system) {
-      window.localStorage.removeItem(STORAGE_KEY);
+      this.adapter.clearStored();
+      this.applyColorScheme("light dark");
     } else {
-      window.localStorage.setItem(STORAGE_KEY, target);
+      this.adapter.writeStored(target);
+      this.applyColorScheme(target);
     }
-  } catch {
-    // Still apply to the document even if storage is unavailable
+
+    return target;
   }
 
-  applyColorScheme(target === system ? "light dark" : target);
-  return target;
-}
-
-export function setExplicitColorScheme(scheme: ColorSchemePreference): void {
-  try {
+  setExplicit(scheme: ColorSchemePreference): void {
     if (scheme === "light dark") {
-      window.localStorage.removeItem(STORAGE_KEY);
+      this.adapter.clearStored();
     } else {
-      window.localStorage.setItem(STORAGE_KEY, scheme);
+      this.adapter.writeStored(scheme);
     }
-  } catch {
-    // Ignore storage errors
+    this.applyColorScheme(scheme);
   }
-  applyColorScheme(scheme);
+
+  syncFromStorage(): void {
+    this.applyColorScheme(this.getStoredScheme() ?? "light dark");
+  }
 }
 
-export function syncColorSchemeFromStorage(): void {
-  const stored = getStoredScheme();
-  applyColorScheme(stored ?? "light dark");
-}
+const defaultThemeController = new ThemeController(new BrowserThemeAdapter());
+
+export const getStoredScheme = () => defaultThemeController.getStoredScheme();
+export const getSystemScheme = () => defaultThemeController.getSystemScheme();
+export const getResolvedScheme = () =>
+  defaultThemeController.getResolvedScheme();
+export const applyColorScheme = (value: ColorSchemePreference) =>
+  defaultThemeController.applyColorScheme(value);
+export const toggleColorScheme = () => defaultThemeController.toggle();
+export const setExplicitColorScheme = (scheme: ColorSchemePreference) =>
+  defaultThemeController.setExplicit(scheme);
+export const syncColorSchemeFromStorage = () =>
+  defaultThemeController.syncFromStorage();

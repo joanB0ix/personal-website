@@ -18,41 +18,75 @@ import {
   X,
 } from "lucide-react";
 import { siteConfig } from "@/data/site";
+import { copyTextToClipboard } from "@/lib/clipboard";
+import {
+  buildPaletteItems,
+  filterPaletteItems,
+  groupPaletteItems,
+  type PaletteItem,
+  type PalettePostInput,
+  type PaletteProjectInput,
+} from "@/lib/commands";
+import { cn } from "@/lib/format";
 import { setExplicitColorScheme, toggleColorScheme } from "@/lib/theme";
+import { useDialogLightDismiss } from "@/hooks/use-dialog-light-dismiss";
 
-export type PaletteActionType =
-  | "toggle-theme"
-  | "system-theme"
-  | "copy-email"
-  | "copy-url";
-
-export interface PaletteItem {
-  id: string;
-  label: string;
-  subtitle?: string;
-  group: "Pages" | "Writing" | "Projects" | "Actions";
-  href?: string;
-  external?: boolean;
-  keywords?: string;
-  actionType?: PaletteActionType;
+export interface CommandPaletteProps {
+  posts: readonly PalettePostInput[];
+  projects: readonly PaletteProjectInput[];
 }
 
-interface CommandPaletteProps {
-  posts: { slug: string; title: string; date: string }[];
-  projects: { slug: string; title: string; year: string; href: string; external: boolean }[];
+function CommandIcon({ item }: { item: PaletteItem }) {
+  if (item.id === "nav-home") {
+    return <Home className="h-3.5 w-3.5" aria-hidden="true" />;
+  }
+  if (item.id === "action-toggle-theme") {
+    return (
+      <>
+        <Sun className="theme-icon-to-light h-3.5 w-3.5" aria-hidden="true" />
+        <Moon className="theme-icon-to-dark h-3.5 w-3.5" aria-hidden="true" />
+      </>
+    );
+  }
+  if (item.id === "action-system-theme") {
+    return <Monitor className="h-3.5 w-3.5" aria-hidden="true" />;
+  }
+  if (item.id === "action-copy-email") {
+    return <Copy className="h-3.5 w-3.5" aria-hidden="true" />;
+  }
+  if (item.id === "action-copy-url") {
+    return <Link2 className="h-3.5 w-3.5" aria-hidden="true" />;
+  }
+  if (item.id === "action-rss") {
+    return <Rss className="h-3.5 w-3.5" aria-hidden="true" />;
+  }
+  if (item.group === "Writing") {
+    return <FileText className="h-3.5 w-3.5" aria-hidden="true" />;
+  }
+  if (item.group === "Projects") {
+    return <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />;
+  }
+  return <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />;
 }
 
 export function CommandPalette({ posts, projects }: CommandPaletteProps) {
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [feedback, setFeedback] = useState<string | null>(null);
 
+  useDialogLightDismiss(dialogRef);
+
   const openDialog = useCallback(() => {
     const dialog = dialogRef.current;
     if (!dialog || dialog.open) return;
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
     setQuery("");
     setActiveIndex(0);
     setFeedback(null);
@@ -61,13 +95,20 @@ export function CommandPalette({ posts, projects }: CommandPaletteProps) {
   }, []);
 
   const closeDialog = useCallback(() => {
-    const dialog = dialogRef.current;
-    if (dialog?.open) {
-      dialog.close();
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
     }
+    const dialog = dialogRef.current;
+    if (dialog?.open) dialog.close();
   }, []);
 
-  // Global ⌘K / Ctrl+K shortcut & header trigger listener
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    };
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -89,185 +130,62 @@ export function CommandPalette({ posts, projects }: CommandPaletteProps) {
     };
   }, [closeDialog, openDialog]);
 
-  // Mandatory Safari fallback for <dialog closedby="any"> light-dismiss
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if ("closedBy" in HTMLDialogElement.prototype) return;
+  const items = useMemo(
+    () => buildPaletteItems({ email: siteConfig.email, posts, projects }),
+    [posts, projects]
+  );
 
-    const isOutside = (event: PointerEvent) => {
-      const rect = dialog.getBoundingClientRect();
-      return (
-        event.clientX < rect.left ||
-        event.clientX > rect.right ||
-        event.clientY < rect.top ||
-        event.clientY > rect.bottom
-      );
-    };
+  const filtered = useMemo(
+    () => filterPaletteItems(items, query),
+    [items, query]
+  );
 
-    let pressedOutside = false;
-    const onPointerDown = (event: PointerEvent) => {
-      pressedOutside = isOutside(event);
-    };
-    const onPointerUp = (event: PointerEvent) => {
-      if (pressedOutside && isOutside(event)) {
-        dialog.close();
-      }
-      pressedOutside = false;
-    };
+  const grouped = useMemo(() => groupPaletteItems(filtered), [filtered]);
 
-    dialog.addEventListener("pointerdown", onPointerDown);
-    dialog.addEventListener("pointerup", onPointerUp);
-    return () => {
-      dialog.removeEventListener("pointerdown", onPointerDown);
-      dialog.removeEventListener("pointerup", onPointerUp);
-    };
-  }, []);
+  const safeActiveIndex =
+    filtered.length === 0 ? 0 : Math.min(activeIndex, filtered.length - 1);
 
-  const items = useMemo<PaletteItem[]>(() => {
-    const basePages: PaletteItem[] = [
-      { id: "nav-home", label: "Home", subtitle: "~/", group: "Pages", href: "/" },
-      {
-        id: "nav-projects",
-        label: "Projects",
-        subtitle: "~/projects",
-        group: "Pages",
-        href: "/projects",
-      },
-      {
-        id: "nav-blog",
-        label: "Blog",
-        subtitle: "~/blog",
-        group: "Pages",
-        href: "/blog",
-      },
-      {
-        id: "nav-contact",
-        label: "Contact",
-        subtitle: "~/#contact",
-        group: "Pages",
-        href: "/#contact",
-      },
-    ];
-
-    const blogItems: PaletteItem[] = posts.map((post) => ({
-      id: `post-${post.slug}`,
-      label: post.title,
-      subtitle: post.date,
-      group: "Writing",
-      href: `/blog/${post.slug}`,
-      keywords: `blog post article ${post.slug}`,
-    }));
-
-    const projectItems: PaletteItem[] = projects.map((project) => ({
-      id: `project-${project.slug}`,
-      label: project.title,
-      subtitle: project.year,
-      group: "Projects",
-      href: project.href,
-      external: project.external,
-      keywords: `project portfolio ${project.slug}`,
-    }));
-
-    const actionItems: PaletteItem[] = [
-      {
-        id: "action-toggle-theme",
-        label: "Toggle light / dark theme",
-        subtitle: "Switch color scheme",
-        group: "Actions",
-        keywords: "theme dark light mode appearance",
-        actionType: "toggle-theme",
-      },
-      {
-        id: "action-system-theme",
-        label: "Use system theme",
-        subtitle: "Follow OS preference",
-        group: "Actions",
-        keywords: "theme system os auto",
-        actionType: "system-theme",
-      },
-      {
-        id: "action-copy-email",
-        label: "Copy email address",
-        subtitle: siteConfig.email,
-        group: "Actions",
-        keywords: "email contact mail copy",
-        actionType: "copy-email",
-      },
-      {
-        id: "action-copy-url",
-        label: "Copy current page URL",
-        subtitle: "Share link",
-        group: "Actions",
-        keywords: "share link url copy",
-        actionType: "copy-url",
-      },
-      {
-        id: "action-rss",
-        label: "Open RSS feed",
-        subtitle: "/rss.xml",
-        group: "Actions",
-        href: "/rss.xml",
-        external: true,
-        keywords: "rss feed subscribe xml",
-      },
-    ];
-
-    return [...basePages, ...blogItems, ...projectItems, ...actionItems];
-  }, [posts, projects]);
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter((item) => {
-      const haystack = `${item.label} ${item.subtitle ?? ""} ${item.group} ${item.keywords ?? ""}`.toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [items, query]);
-
-  const safeActiveIndex = filtered.length === 0 ? 0 : Math.min(activeIndex, filtered.length - 1);
+  const scheduleClose = (dialog: HTMLDialogElement | null, delayMs: number) => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => {
+      if (dialog?.open) dialog.close();
+    }, delayMs);
+  };
 
   const handleSelectItem = async (
     item: PaletteItem,
     dialog: HTMLDialogElement | null
   ) => {
-    const close = () => {
-      if (dialog?.open) dialog.close();
-    };
     if (item.actionType === "toggle-theme") {
       const next = toggleColorScheme();
       setFeedback(`Switched to ${next} mode`);
-      setTimeout(close, 320);
+      scheduleClose(dialog, 320);
       return;
     }
+
     if (item.actionType === "system-theme") {
       setExplicitColorScheme("light dark");
       setFeedback("Following system color scheme");
-      setTimeout(close, 320);
+      scheduleClose(dialog, 320);
       return;
     }
+
     if (item.actionType === "copy-email") {
-      try {
-        await navigator.clipboard.writeText(siteConfig.email);
-        setFeedback(`Copied ${siteConfig.email}`);
-        setTimeout(close, 480);
-      } catch {
-        setFeedback(siteConfig.email);
-      }
+      const ok = await copyTextToClipboard(siteConfig.email);
+      setFeedback(ok ? `Copied ${siteConfig.email}` : siteConfig.email);
+      if (ok) scheduleClose(dialog, 480);
       return;
     }
+
     if (item.actionType === "copy-url") {
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        setFeedback("Copied page URL");
-        setTimeout(close, 480);
-      } catch {
-        setFeedback("Unable to access clipboard");
-      }
+      const ok = await copyTextToClipboard(window.location.href);
+      setFeedback(ok ? "Copied page URL" : "Unable to access clipboard");
+      if (ok) scheduleClose(dialog, 480);
       return;
     }
+
     if (item.href) {
-      close();
+      if (dialog?.open) dialog.close();
       if (item.external) {
         window.open(item.href, "_blank", "noopener,noreferrer");
       } else {
@@ -279,7 +197,9 @@ export function CommandPalette({ posts, projects }: CommandPaletteProps) {
   const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "ArrowDown") {
       event.preventDefault();
-      setActiveIndex((prev) => (filtered.length ? (prev + 1) % filtered.length : 0));
+      setActiveIndex((prev) =>
+        filtered.length ? (prev + 1) % filtered.length : 0
+      );
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       setActiveIndex((prev) =>
@@ -292,46 +212,6 @@ export function CommandPalette({ posts, projects }: CommandPaletteProps) {
         event.currentTarget.closest("dialog")
       );
     }
-  };
-
-  // Group filtered items preserving order while tracking flat index
-  const grouped = useMemo(() => {
-    const groups: { name: PaletteItem["group"]; entries: { item: PaletteItem; flatIndex: number }[] }[] = [];
-    const map = new Map<PaletteItem["group"], { item: PaletteItem; flatIndex: number }[]>();
-    filtered.forEach((item, flatIndex) => {
-      let bucket = map.get(item.group);
-      if (!bucket) {
-        bucket = [];
-        map.set(item.group, bucket);
-        groups.push({ name: item.group, entries: bucket });
-      }
-      bucket.push({ item, flatIndex });
-    });
-    return groups;
-  }, [filtered]);
-
-  const renderIcon = (item: PaletteItem) => {
-    if (item.id === "nav-home") return <Home className="h-3.5 w-3.5" aria-hidden="true" />;
-    if (item.id === "action-toggle-theme")
-      return (
-        <>
-          <Sun className="theme-icon-to-light h-3.5 w-3.5" aria-hidden="true" />
-          <Moon className="theme-icon-to-dark h-3.5 w-3.5" aria-hidden="true" />
-        </>
-      );
-    if (item.id === "action-system-theme")
-      return <Monitor className="h-3.5 w-3.5" aria-hidden="true" />;
-    if (item.id === "action-copy-email")
-      return <Copy className="h-3.5 w-3.5" aria-hidden="true" />;
-    if (item.id === "action-copy-url")
-      return <Link2 className="h-3.5 w-3.5" aria-hidden="true" />;
-    if (item.id === "action-rss")
-      return <Rss className="h-3.5 w-3.5" aria-hidden="true" />;
-    if (item.group === "Writing")
-      return <FileText className="h-3.5 w-3.5" aria-hidden="true" />;
-    if (item.group === "Projects")
-      return <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />;
-    return <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />;
   };
 
   return (
@@ -396,7 +276,11 @@ export function CommandPalette({ posts, projects }: CommandPaletteProps) {
                 {group.entries.map(({ item, flatIndex }) => {
                   const isSelected = flatIndex === safeActiveIndex;
                   return (
-                    <li key={item.id} role="option" aria-selected={isSelected}>
+                    <li
+                      key={item.id}
+                      role="option"
+                      aria-selected={isSelected}
+                    >
                       <button
                         type="button"
                         onMouseEnter={() => setActiveIndex(flatIndex)}
@@ -406,17 +290,20 @@ export function CommandPalette({ posts, projects }: CommandPaletteProps) {
                             event.currentTarget.closest("dialog")
                           )
                         }
-                        className={`flex w-full items-center justify-between gap-3 rounded-md px-2.5 py-2 text-left text-sm transition-colors ${
+                        className={cn(
+                          "flex w-full items-center justify-between gap-3 rounded-md px-2.5 py-2 text-left text-sm transition-colors",
                           isSelected
                             ? "bg-bg-subtle text-fg"
                             : "text-fg-muted hover:bg-bg-subtle/60 hover:text-fg"
-                        }`}
+                        )}
                       >
                         <span className="flex min-w-0 items-center gap-2.5">
                           <span
-                            className={isSelected ? "text-accent" : "text-fg-subtle"}
+                            className={
+                              isSelected ? "text-accent" : "text-fg-subtle"
+                            }
                           >
-                            {renderIcon(item)}
+                            <CommandIcon item={item} />
                           </span>
                           <span className="truncate">{item.label}</span>
                         </span>

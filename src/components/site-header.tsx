@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Command } from "lucide-react";
 import { siteConfig } from "@/data/site";
+import { cn } from "@/lib/format";
+import { getBreadcrumbSegments, isNavLinkActive } from "@/lib/routes";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const navLinks = [
@@ -11,15 +13,6 @@ const navLinks = [
   { href: "/blog", label: "blog" },
   { href: "/#contact", label: "contact" },
 ] as const;
-
-function getBreadcrumbSegments(pathname: string): { label: string; href: string }[] {
-  const parts = pathname.split("/").filter(Boolean);
-  if (parts.length === 0) return [];
-  return parts.map((segment, index) => ({
-    label: segment,
-    href: `/${parts.slice(0, index + 1).join("/")}`,
-  }));
-}
 
 export function SiteHeader() {
   const pathname = usePathname() ?? "/";
@@ -50,10 +43,7 @@ export function SiteHeader() {
                   /
                 </span>
                 {isLast ? (
-                  <span
-                    className="truncate text-fg-muted"
-                    aria-current="page"
-                  >
+                  <span className="truncate text-fg-muted" aria-current="page">
                     {segment.label}
                   </span>
                 ) : (
@@ -71,24 +61,20 @@ export function SiteHeader() {
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <nav aria-label="Primary" className="flex items-center gap-3 sm:gap-4">
-            {navLinks.map((item) => {
-              const isActive =
-                item.href !== "/#contact" &&
-                (pathname === item.href || pathname.startsWith(`${item.href}/`));
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`font-mono text-xs transition-colors ${
-                    isActive
-                      ? "text-accent"
-                      : "text-fg-muted hover:text-fg"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
+            {navLinks.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "font-mono text-xs transition-colors",
+                  isNavLinkActive(pathname, item.href)
+                    ? "text-accent"
+                    : "text-fg-muted hover:text-fg"
+                )}
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
 
           <span className="h-3.5 w-px bg-border" aria-hidden="true" />

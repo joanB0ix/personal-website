@@ -4,26 +4,28 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/data/site";
 import { getCaseStudyProjects, getProjectBySlug } from "@/lib/content";
+import { buildStaticSlugParams, isPlaceholderSlug } from "@/lib/routes";
 import { MdxContent } from "@/components/mdx/mdx-content";
 import { ShareBar } from "@/components/share-bar";
+import { ExternalLink } from "@/components/ui/external-link";
+import { TagBadge } from "@/components/ui/tag-badge";
 
 interface ProjectPageProps {
   params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-  const projects = getCaseStudyProjects();
-  if (projects.length === 0) {
-    return [{ slug: "__placeholder__" }];
-  }
-  return projects.map((project) => ({ slug: project.slug }));
+  return buildStaticSlugParams(
+    getCaseStudyProjects().map((project) => project.slug)
+  );
 }
 
 export async function generateMetadata({
   params,
 }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
-  if (slug === "__placeholder__") return {};
+  if (isPlaceholderSlug(slug)) return {};
+
   const project = getProjectBySlug(slug);
   if (!project || !project.hasCaseStudy) return {};
 
@@ -42,11 +44,11 @@ export async function generateMetadata({
 
 export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const { slug } = await params;
-  if (slug === "__placeholder__") {
+  if (isPlaceholderSlug(slug)) {
     notFound();
   }
-  const project = getProjectBySlug(slug);
 
+  const project = getProjectBySlug(slug);
   if (!project || !project.hasCaseStudy) {
     notFound();
   }
@@ -83,37 +85,28 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap gap-1.5">
             {project.stack.map((tech) => (
-              <span
-                key={tech}
-                className="rounded border border-border bg-bg-subtle px-2 py-0.5 font-mono text-[11px] text-fg-subtle"
-              >
-                {tech}
-              </span>
+              <TagBadge key={tech}>{tech}</TagBadge>
             ))}
           </div>
 
           <div className="flex items-center gap-3 font-mono text-xs">
             {project.live ? (
-              <a
+              <ExternalLink
                 href={project.live}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-accent transition-opacity hover:opacity-80"
               >
                 <span>live demo</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
+              </ExternalLink>
             ) : null}
             {project.github ? (
-              <a
+              <ExternalLink
                 href={project.github}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-fg-muted transition-colors hover:text-fg"
               >
                 <span>source code</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
+              </ExternalLink>
             ) : null}
           </div>
         </div>

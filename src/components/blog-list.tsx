@@ -4,9 +4,11 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
 import type { BlogPostMeta } from "@/lib/content";
+import { cn } from "@/lib/format";
+import { EmptyState } from "@/components/ui/empty-state";
 
-interface BlogListProps {
-  posts: (BlogPostMeta & { formattedDate: string })[];
+export interface BlogListProps {
+  posts: Array<BlogPostMeta & { formattedDate: string }>;
   tags: string[];
 }
 
@@ -26,21 +28,16 @@ export function BlogList({ posts, tags }: BlogListProps) {
 
   if (posts.length === 0) {
     return (
-      <div className="rounded-md border border-border bg-bg-subtle/40 px-6 py-10">
-        <p className="font-mono text-xs text-accent">
-          {"//"} no posts published yet
-        </p>
-        <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-fg-muted">
-          The first articles are currently being drafted. Subscribe via the{" "}
-          <Link
-            href="/rss.xml"
-            className="text-fg underline decoration-accent underline-offset-4 transition-colors hover:text-accent"
-          >
-            RSS feed
-          </Link>{" "}
-          to get notified as soon as new writing goes live.
-        </p>
-      </div>
+      <EmptyState label="no posts published yet" className="px-6 py-10">
+        No articles published yet. Subscribe via the{" "}
+        <Link
+          href="/rss.xml"
+          className="text-fg underline decoration-accent underline-offset-4 transition-colors hover:text-accent"
+        >
+          RSS feed
+        </Link>{" "}
+        to see new writing when it goes live.
+      </EmptyState>
     );
   }
 
@@ -73,15 +70,20 @@ export function BlogList({ posts, tags }: BlogListProps) {
         </div>
 
         {tags.length > 0 ? (
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by tag">
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            role="group"
+            aria-label="Filter by tag"
+          >
             <button
               type="button"
               onClick={() => setSelectedTag(null)}
-              className={`rounded border px-2 py-0.5 font-mono text-[11px] transition-colors ${
+              className={cn(
+                "rounded border px-2 py-0.5 font-mono text-[11px] transition-colors",
                 selectedTag === null
                   ? "border-accent bg-accent-soft text-accent"
                   : "border-border text-fg-subtle hover:border-border-strong hover:text-fg"
-              }`}
+              )}
             >
               all ({posts.length})
             </button>
@@ -92,11 +94,12 @@ export function BlogList({ posts, tags }: BlogListProps) {
                   key={tag}
                   type="button"
                   onClick={() => setSelectedTag(active ? null : tag)}
-                  className={`rounded border px-2 py-0.5 font-mono text-[11px] transition-colors ${
+                  className={cn(
+                    "rounded border px-2 py-0.5 font-mono text-[11px] transition-colors",
                     active
                       ? "border-accent bg-accent-soft text-accent"
                       : "border-border text-fg-subtle hover:border-border-strong hover:text-fg"
-                  }`}
+                  )}
                 >
                   #{tag}
                 </button>
