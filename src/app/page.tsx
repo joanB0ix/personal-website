@@ -210,8 +210,8 @@ export default function HomePage() {
               {"//"} in progress
             </p>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-fg-muted">
-              New personal builds and AI-era experiments are currently in the
-              works. Check back soon or follow along on{" "}
+              No projects posted here yet. I am working on new personal builds
+              and will add them as they ship. In the meantime, you can check my{" "}
               <a
                 href={siteConfig.socials[0].href}
                 target="_blank"
@@ -333,14 +333,14 @@ export default function HomePage() {
               {"//"} no posts yet
             </p>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-fg-muted">
-              Engineering notes and essays are on the way. Subscribe via{" "}
+              No articles published yet. You can subscribe via{" "}
               <Link
                 href="/rss.xml"
                 className="text-fg underline decoration-accent underline-offset-4 transition-colors hover:text-accent"
               >
                 RSS
               </Link>{" "}
-              to catch the first post when it drops.
+              to see new posts when they go live.
             </p>
           </div>
         ) : (
@@ -384,9 +384,8 @@ export default function HomePage() {
         <SectionHeader index="04" label="contact" />
 
         <p className="max-w-xl text-[15px] leading-7 text-fg-muted">
-          Always happy to talk about software engineering, developer tools, or
-          interesting problems worth solving. The fastest way to reach me is
-          email.
+          Feel free to reach out about software engineering or anything on this
+          site. Email is the fastest way to get a reply.
         </p>
 
         <div className="mt-6">

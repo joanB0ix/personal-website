@@ -15,3 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Writing Style & Anti-AI-Tells Filter
+
+Whenever writing or editing any human-facing copy in this repo (`src/data/**`, `content/**/*.mdx`, UI copy, or metadata descriptions), read and strictly follow `.agents/rules/human-writing.md`. Key rules: no em-dashes in prose, no grandiose/AI buzzwords, no "not X, it's Y" negative parallelisms, no riddle-like phrasing, and no trailing `-ing` significance clauses.

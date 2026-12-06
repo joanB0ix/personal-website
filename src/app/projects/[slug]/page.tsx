@@ -124,7 +124,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
       </div>
 
       <ShareBar
-        title={`${project.title} — Case Study`}
+        title={`${project.title} | Case Study`}
         url={canonicalUrl}
         label="share this case study"
       />

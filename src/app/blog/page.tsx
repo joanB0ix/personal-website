@@ -36,8 +36,7 @@ export default function BlogIndexPage() {
             Writing
           </h1>
           <p className="mt-3 max-w-xl text-[15px] leading-7 text-fg-muted">
-            Shareable notes on software engineering, web architecture, design
-            systems, and tools I build along the way.
+            Notes on software engineering, web development, and tools I build.
           </p>
         </div>
 

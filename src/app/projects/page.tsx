@@ -24,8 +24,8 @@ export default function ProjectsPage() {
           Projects
         </h1>
         <p className="mt-3 max-w-2xl text-[15px] leading-7 text-fg-muted">
-          A mix of production systems, developer tools, and interactive
-          experiments. Flagship builds include deeper architectural write-ups.
+          Personal projects and experiments. Larger builds include notes on how
+          they were designed and built.
         </p>
       </header>
 
@@ -35,8 +35,8 @@ export default function ProjectsPage() {
             {"//"} nothing shipped here yet
           </p>
           <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-fg-muted">
-            New personal projects and experiments are currently underway. Check
-            back soon or browse my{" "}
+            No projects posted here yet. I am working on new personal builds and
+            will add them as they ship. You can also check my{" "}
             <a
               href={siteConfig.socials[0].href}
               target="_blank"

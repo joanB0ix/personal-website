@@ -27,7 +27,7 @@ export const siteConfig = {
   shortHandle: "joan",
   role: "Software Development Engineer II",
   location: "Madrid, ES",
-  availability: "Full-stack & distributed systems",
+  availability: "Full-stack & AWS",
   url:
     process.env.NEXT_PUBLIC_SITE_URL ??
     (process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -37,10 +37,10 @@ export const siteConfig = {
   // Set to "/resume.pdf" once you place your file in public/resume.pdf
   resumeUrl: undefined as string | undefined,
   tagline:
-    "Software engineer focused on resilient web architecture, full-stack craft, and systems that scale cleanly.",
+    "Software engineer building full-stack web apps and AWS backend services.",
   about: [
-    "I'm a Software Development Engineer II working on Amazon Business registration systems—spanning React and TypeScript frontends, Java and Spring Boot services, AWS infrastructure-as-code, and GenAI integrations.",
-    "This is my corner of the web for upcoming personal builds, engineering notes worth sharing, and lessons picked up shipping production software.",
+    "I'm a Software Development Engineer II on the Amazon Business registration team in Madrid. Most days I work across React and TypeScript on the frontend, Java and Spring Boot on the backend, AWS infrastructure-as-code, and GenAI integrations.",
+    "I use this site to keep my work history in one place, publish personal projects as I build them, and write engineering notes worth sharing.",
   ],
   socials: [
     {
@@ -63,20 +63,20 @@ export const siteConfig = {
     {
       company: "Amazon",
       department: "Amazon Business · Registration Systems",
-      period: "Aug 2023 — Present",
+      period: "Aug 2023 - Present",
       location: "Madrid, ES",
       url: "https://www.amazon.com",
       roles: [
         {
           title: "Software Development Engineer II",
-          period: "Nov 2025 — Present",
+          period: "Nov 2025 - Present",
           workMode: "On-site",
           summary:
-            "Full-stack ownership across Amazon Business registration experiences, from React & TypeScript UIs to Java/Spring Boot services and AWS IaC.",
+            "Full-stack work on Amazon Business registration using React, TypeScript, Java, Spring Boot, and AWS IaC.",
           highlights: [
-            "To expand Amazon Business discovery beyond gated flows, engineered full-stack capabilities for the unauthenticated Amazon Business experience, removing upfront account friction so prospective buyers could explore offerings before registering.",
-            "To bring AI-assisted workflows into the team's product surface, drove GenAI integrations end-to-end across backend services and AWS infrastructure, accelerating practical adoption in production.",
-            "To raise engineering velocity and quality across the squad, mentored teammates on full-stack architecture, design reviews, and operational best practices.",
+            "Amazon Business previously required an account before prospective buyers could browse. I built full-stack changes for the unauthenticated experience so visitors can explore offerings before registering.",
+            "As the team adopted AI features, I built GenAI integrations across our backend services and AWS infrastructure so they could run reliably in production.",
+            "Mentored teammates through design reviews, code reviews, and on-call handoffs to help them ramp up faster on our codebase.",
           ],
           stack: [
             "TypeScript",
@@ -90,13 +90,13 @@ export const siteConfig = {
         },
         {
           title: "Software Development Engineer I",
-          period: "Aug 2023 — Nov 2025",
+          period: "Aug 2023 - Nov 2025",
           workMode: "Hybrid",
           summary:
-            "Built and scaled customer-facing registration flows and distributed AWS infrastructure for Amazon Business.",
+            "Built customer-facing registration flows and AWS backend infrastructure for Amazon Business.",
           highlights: [
-            "To eliminate single-region dependencies for critical registration workflows, expanded core services and AWS infrastructure-as-code for multi-region resilience, strengthening availability and failover readiness across regions.",
-            "To reduce friction for first-time business visitors, delivered end-to-end frontend and backend features for the Amazon Business guest experience, streamlining entry into the registration funnel.",
+            "Registration services originally relied on a single region. I expanded core services and AWS infrastructure-as-code for multi-region resilience so traffic can fail over across regions.",
+            "First-time business visitors hit upfront friction during sign-up. I built frontend and backend features for the Amazon Business guest experience so new users could move through onboarding with fewer blockers.",
           ],
           stack: ["React", "TypeScript", "Java", "Spring Boot", "AWS", "IaC"],
         },
@@ -104,18 +104,18 @@ export const siteConfig = {
     },
     {
       company: "HP",
-      period: "Mar 2023 — Jul 2023",
+      period: "Mar 2023 - Jul 2023",
       location: "Valencia, ES",
       url: "https://www.hp.com",
       roles: [
         {
           title: "Cloud Solutions Developer Intern",
-          period: "Mar 2023 — Jul 2023",
+          period: "Mar 2023 - Jul 2023",
           workMode: "Hybrid",
           summary:
-            "Backend API engineering for a centralized cloud platform simulating printers for automated QA.",
+            "Backend API work on a centralized cloud system that simulates printers for QA testing.",
           highlights: [
-            "To relieve QA testing bottlenecks on a centralized cloud printer-simulation system, developed new API endpoints and optimized existing backend call paths in Python, Go, and AWS—improving API call speeds by up to 2×.",
+            "QA workflows were slowed down by our centralized cloud printer simulator. I developed new endpoints and optimized existing API calls in Python, Go, and AWS, which made API responses up to 2x faster.",
           ],
           stack: ["Python", "Go", "AWS", "Cloud Computing"],
         },
@@ -124,18 +124,18 @@ export const siteConfig = {
     {
       company: "Amazon",
       department: "Amazon Business · Internship",
-      period: "Jun 2022 — Sep 2022",
+      period: "Jun 2022 - Sep 2022",
       location: "Madrid, ES",
       url: "https://www.amazon.com",
       roles: [
         {
           title: "Software Development Engineer Intern",
-          period: "Jun 2022 — Sep 2022",
+          period: "Jun 2022 - Sep 2022",
           workMode: "Hybrid",
           summary:
-            "Internal operational tooling for Amazon Business registration workflows.",
+            "Internal tooling for Amazon Business registration support.",
           highlights: [
-            "To reduce recurring on-call operational load caused by manual registration cancellations, designed and implemented a cancellation workflow inside an internal console—coordinating across multiple partner teams to deliver end-to-end integration.",
+            "Manual registration cancellations added repetitive on-call load for the team. I built a cancellation feature inside an internal console and coordinated with partner teams on backend integrations, which took those routine requests off the on-call queue.",
           ],
           stack: ["Java", "Systems Design", "Internal Tooling"],
         },
@@ -143,17 +143,17 @@ export const siteConfig = {
     },
     {
       company: "Cleverpy",
-      period: "Apr 2021 — May 2022",
+      period: "Apr 2021 - May 2022",
       location: "Valencia, ES",
       roles: [
         {
           title: "Full Stack Developer",
-          period: "Apr 2021 — May 2022",
+          period: "Apr 2021 - May 2022",
           workMode: "Remote · Part-time",
           summary:
-            "Full-stack replacement of a legacy enterprise master data platform.",
+            "Built a Master Data Management web app to replace an older legacy system.",
           highlights: [
-            "To replace an aging legacy system serving 100k+ objects across 5 countries, built a modern Master Data Management (MDM) tool using React, Java, and Spring Boot—delivering unified data governance and faster, more reliable performance.",
+            "An older system managing over 100k objects across 5 countries was slow and hard to maintain. I built features for its replacement in React, Java, and Spring Boot. The new tool unified data governance across all five countries and ran much faster.",
           ],
           stack: ["React", "Java", "Spring Boot"],
         },
