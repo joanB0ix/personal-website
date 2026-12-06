@@ -1,69 +1,346 @@
-import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight, FileDown } from "lucide-react";
+import { siteConfig } from "@/data/site";
+import {
+  formatDisplayDate,
+  getAllPosts,
+  getFeaturedProjects,
+} from "@/lib/content";
+import { SectionHeader } from "@/components/section-header";
+import { CopyEmailButton } from "@/components/copy-email-button";
 
-export default function Home() {
+export default function HomePage() {
+  const featuredProjects = getFeaturedProjects();
+  const recentPosts = getAllPosts().slice(0, 4);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+    <div className="mx-auto max-w-3xl px-5 pt-14 pb-8 sm:px-6 sm:pt-20">
+      {/* Editorial Typographic Masthead / About */}
+      <section aria-labelledby="intro-heading" className="pb-16 sm:pb-20">
+        <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-fg-subtle">
+          <span className="inline-flex items-center gap-2 text-fg-muted">
+            <span
+              className="h-2 w-2 rounded-full bg-accent"
+              aria-hidden="true"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <span>{siteConfig.role}</span>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>{siteConfig.location}</span>
+          <span aria-hidden="true" className="hidden sm:inline">
+            ·
+          </span>
+          <span className="hidden sm:inline">{siteConfig.availability}</span>
+        </div>
+
+        <h1
+          id="intro-heading"
+          className="font-serif text-4xl font-medium tracking-tight text-fg sm:text-5xl sm:leading-[1.12]"
+        >
+          {siteConfig.name}
+          <span className="terminal-cursor" aria-hidden="true" />
+        </h1>
+
+        <p className="mt-5 max-w-2xl font-serif text-xl leading-relaxed text-fg-muted italic sm:text-2xl">
+          {siteConfig.tagline}
+        </p>
+
+        <div className="mt-6 max-w-2xl space-y-4 text-[15px] leading-7 text-fg-muted">
+          {siteConfig.about.map((paragraph, index) => (
+            <p key={index}>{paragraph}</p>
+          ))}
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs">
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-1 text-fg underline decoration-accent decoration-1 underline-offset-4 transition-colors hover:text-accent"
           >
-            Documentation
+            <span>explore projects</span>
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+          <Link
+            href="/blog"
+            className="inline-flex items-center gap-1 text-fg-muted transition-colors hover:text-accent"
+          >
+            <span>read the blog</span>
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+          <Link
+            href="#contact"
+            className="inline-flex items-center gap-1 text-fg-muted transition-colors hover:text-accent"
+          >
+            <span>get in touch</span>
+          </Link>
+        </div>
+      </section>
+
+      {/* 01 // Experience */}
+      <section
+        id="experience"
+        aria-label="Experience"
+        className="scroll-mt-20 py-12"
+      >
+        <SectionHeader
+          index="01"
+          label="experience"
+          actionHref={siteConfig.resumeUrl}
+          actionLabel="resume.pdf"
+        />
+
+        <ol className="space-y-10">
+          {siteConfig.experience.map((item) => (
+            <li
+              key={`${item.company}-${item.period}`}
+              className="grid gap-2 sm:grid-cols-[150px_1fr] sm:gap-8"
+            >
+              <div className="font-mono text-xs text-fg-subtle sm:pt-1">
+                <div>{item.period}</div>
+                <div className="mt-0.5 text-[11px]">{item.location}</div>
+              </div>
+
+              <div>
+                <h3 className="font-serif text-xl font-medium tracking-tight text-fg">
+                  {item.role}{" "}
+                  <span className="text-fg-subtle font-normal">at</span>{" "}
+                  {item.url ? (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+                    >
+                      {item.company}
+                    </a>
+                  ) : (
+                    <span>{item.company}</span>
+                  )}
+                </h3>
+
+                <p className="mt-2 text-sm leading-relaxed text-fg-muted">
+                  {item.summary}
+                </p>
+
+                <ul className="mt-3 space-y-1.5 text-sm leading-relaxed text-fg-muted">
+                  {item.highlights.map((bullet, idx) => (
+                    <li key={idx} className="flex gap-2.5">
+                      <span
+                        className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent"
+                        aria-hidden="true"
+                      />
+                      <span>{bullet}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {item.stack.map((tech) => (
+                    <span
+                      key={tech}
+                      className="rounded border border-border bg-bg-subtle/70 px-2 py-0.5 font-mono text-[11px] text-fg-subtle"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* 02 // Selected Projects */}
+      <section
+        id="projects"
+        aria-label="Selected Projects"
+        className="scroll-mt-20 py-12"
+      >
+        <SectionHeader
+          index="02"
+          label="selected projects"
+          actionHref="/projects"
+          actionLabel="all projects"
+        />
+
+        <ul className="divide-y divide-border border-b border-border">
+          {featuredProjects.map((project) => (
+            <li
+              key={project.slug}
+              className="grid gap-2 py-5 first:pt-0 sm:grid-cols-[72px_1fr] sm:gap-6"
+            >
+              <span className="font-mono text-xs text-fg-subtle sm:pt-1">
+                {project.year}
+              </span>
+
+              <div>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 className="font-serif text-xl font-medium tracking-tight text-fg">
+                    {project.hasCaseStudy ? (
+                      <Link
+                        href={`/projects/${project.slug}`}
+                        className="transition-colors hover:text-accent"
+                      >
+                        {project.title}
+                      </Link>
+                    ) : project.live ?? project.github ? (
+                      <a
+                        href={project.live ?? project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="transition-colors hover:text-accent"
+                      >
+                        {project.title}
+                      </a>
+                    ) : (
+                      project.title
+                    )}
+                  </h3>
+
+                  <div className="flex items-center gap-3 font-mono text-xs text-fg-muted">
+                    {project.hasCaseStudy ? (
+                      <Link
+                        href={`/projects/${project.slug}`}
+                        className="inline-flex items-center gap-0.5 text-accent transition-opacity hover:opacity-80"
+                      >
+                        <span>case study</span>
+                        <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                      </Link>
+                    ) : null}
+                    {project.live ? (
+                      <a
+                        href={project.live}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-0.5 transition-colors hover:text-fg"
+                      >
+                        <span>live</span>
+                        <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    ) : null}
+                    {project.github ? (
+                      <a
+                        href={project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-0.5 transition-colors hover:text-fg"
+                      >
+                        <span>code</span>
+                        <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                      </a>
+                    ) : null}
+                  </div>
+                </div>
+
+                <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">
+                  {project.summary}
+                </p>
+
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {project.stack.map((tech) => (
+                    <span
+                      key={tech}
+                      className="font-mono text-[11px] text-fg-subtle"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* 03 // Recent Writing */}
+      <section
+        id="writing"
+        aria-label="Recent Writing"
+        className="scroll-mt-20 py-12"
+      >
+        <SectionHeader
+          index="03"
+          label="recent writing"
+          actionHref="/blog"
+          actionLabel="all posts"
+        />
+
+        <ul className="divide-y divide-border border-b border-border">
+          {recentPosts.map((post) => (
+            <li key={post.slug}>
+              <Link
+                href={`/blog/${post.slug}`}
+                className="group grid gap-1.5 py-5 first:pt-0 sm:grid-cols-[120px_1fr] sm:gap-6"
+              >
+                <div className="font-mono text-xs text-fg-subtle sm:pt-1">
+                  <time dateTime={post.date}>{formatDisplayDate(post.date)}</time>
+                </div>
+                <div>
+                  <h3 className="font-serif text-xl font-medium tracking-tight text-fg transition-colors group-hover:text-accent">
+                    {post.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">
+                    {post.summary}
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-fg-subtle">
+                    <span>{post.readingTimeMinutes} min read</span>
+                    {post.tags.map((tag) => (
+                      <span key={tag}>#{tag}</span>
+                    ))}
+                  </div>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* 04 // Contact */}
+      <section
+        id="contact"
+        aria-label="Contact"
+        className="scroll-mt-20 pt-12 pb-4"
+      >
+        <SectionHeader index="04" label="contact" />
+
+        <p className="max-w-xl text-[15px] leading-7 text-fg-muted">
+          Always happy to talk about software engineering, developer tools, or
+          interesting problems worth solving. The fastest way to reach me is
+          email.
+        </p>
+
+        <div className="mt-6">
+          <CopyEmailButton email={siteConfig.email} />
+        </div>
+
+        <div className="mt-8 grid gap-3 border-t border-border pt-6 sm:grid-cols-2">
+          {siteConfig.socials.map((social) => (
+            <a
+              key={social.label}
+              href={social.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center justify-between rounded-md border border-border px-3.5 py-2.5 transition-colors hover:border-border-strong hover:bg-bg-subtle/60"
+            >
+              <span className="text-sm text-fg">{social.label}</span>
+              <span className="inline-flex items-center gap-1 font-mono text-xs text-fg-subtle transition-colors group-hover:text-accent">
+                <span>{social.handle}</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            </a>
+          ))}
+
+          <a
+            href={siteConfig.resumeUrl}
+            className="group flex items-center justify-between rounded-md border border-border px-3.5 py-2.5 transition-colors hover:border-border-strong hover:bg-bg-subtle/60"
+          >
+            <span className="text-sm text-fg">Resume</span>
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs text-fg-subtle transition-colors group-hover:text-accent">
+              <span>download pdf</span>
+              <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
           </a>
         </div>
-      </main>
+      </section>
     </div>
   );
 }

@@ -1,0 +1,54 @@
+---
+title: "Zero-Flash Dark Mode with Modern CSS"
+date: "2026-10-04"
+summary: "How color-scheme, light-dark(), and a two-line inline head script give you an instant, accessible theme system with zero layout flash."
+tags: ["css", "design-systems", "accessibility"]
+draft: false
+---
+
+Implementing dark mode properly is one of those small craft details that separates a thoughtful site from a hasty one. Nobody enjoys being blinded by a white flash at midnight before JavaScript hydrates.
+
+## Start With the Platform, Not a Class Name
+
+Instead of toggling a `.dark` class and duplicating every token, let the browser's `color-scheme` property be the single source of truth. That way scrollbars, form controls, and the initial canvas background automatically match your theme.
+
+```css title="src/app/globals.css" {2,6,11}
+:root {
+  color-scheme: light dark;
+
+  --bg-light: #faf8f5;
+  --bg-dark: #0f0e0d;
+  --bg: light-dark(var(--bg-light), var(--bg-dark));
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+}
+```
+
+## Prevent the First-Paint Flash
+
+Place a `<meta name="color-scheme" content="light dark">` in `<head>`, followed immediately by a synchronous inline script that restores any saved override before the browser paints frame one:
+
+```html title="head-snippet.html"
+<meta name="color-scheme" content="light dark" />
+<script>
+  try {
+    var s = localStorage.getItem("color-scheme");
+    if (s === "light" || s === "dark") {
+      document.querySelector('meta[name="color-scheme"]').content = s;
+    }
+  } catch (e) {}
+</script>
+```
+
+<Callout type="note" title="Why two states beat three in a header">
+When someone clicks a header toggle, their intent is almost always "flip what I'm looking at right now." If the flipped choice matches their OS again, clear `localStorage` so the site resumes following system time-of-day switches automatically.
+</Callout>
+
+## Dual-Theme Syntax Highlighting Without Re-Rendering
+
+Because Shiki emits both `--shiki-light` and `--shiki-dark` inline variables on every token span, code blocks follow the exact same `light-dark()` cascade—switching instantaneously with zero client re-renders or hydration mismatch.

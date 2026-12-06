@@ -1,0 +1,69 @@
+---
+title: "Designing Resilient Web Systems That Age Well"
+date: "2026-11-18"
+summary: "Notes on boring architecture, explicit state boundaries, and small abstractions that keep production web apps fast years after launch."
+tags: ["architecture", "typescript", "web"]
+draft: false
+---
+
+Most web codebases don't fail because they chose the wrong framework. They fail because implicit assumptions accumulate until nobody can predict what a change will break.
+
+After years of building and maintaining production applications, I've noticed that the systems that age best share a surprisingly modest set of habits.
+
+## Prefer Explicit Boundaries Over Clever Magic
+
+When data crosses a boundary—network, disk, URL, or user input—validate and shape it at the edge, then trust the typed model everywhere inside.
+
+```ts title="src/lib/result.ts" {4-5}
+export type Result<T, E = Error> =
+  | { ok: true; value: T }
+  | { ok: false; error: E };
+
+export async function safeFetchJson<T>(
+  input: string,
+  parse: (raw: unknown) => T
+): Promise<Result<T>> {
+  try {
+    const response = await fetch(input);
+    if (!response.ok) {
+      return { ok: false, error: new Error(`HTTP ${response.status}`) };
+    }
+    const payload: unknown = await response.json();
+    return { ok: true, value: parse(payload) };
+  } catch (cause) {
+    return {
+      ok: false,
+      error: cause instanceof Error ? cause : new Error("Unknown error"),
+    };
+  }
+}
+```
+
+<Callout type="tip" title="Rule of thumb">
+If you have to trace three layers of middleware to know where a value came from, the abstraction is costing more than it saves.
+</Callout>
+
+## Keep State Close to Where It Matters
+
+A common source of sluggish UIs and subtle bugs is hoisting transient client state into global stores before it's actually shared.
+
+| State Category | Best Home | Failure Mode When Misplaced |
+| --- | --- | --- |
+| Filter / pagination | URL query string | Broken back button & unshareable links |
+| Server data | Server Components / cache | Stale client duplicates & waterfalls |
+| Form / modal state | Local component state | Ghost state surviving navigation |
+| Theme / preferences | `localStorage` + CSS cascade | Hydration flicker on initial paint |
+
+## Measure Latency Where Users Feel It
+
+Synthetic benchmarks are useful, but real confidence comes from watching p95 interaction latency and keeping bundle budgets tight.
+
+<Terminal
+  title="latency-check"
+  command='curl -w "ttfb=%{time_starttransfer}s total=%{time_total}s\n" -o /dev/null -s https://joanboix.dev'
+  output="ttfb=0.041s total=0.048s"
+/>
+
+### Build for Deletion
+
+The highest compliment you can pay a module is that it can be deleted cleanly without leaving ghosts across the rest of the repository. Keep files cohesive, keep dependencies shallow, and favor standard web platform primitives wherever they already solve the problem.
