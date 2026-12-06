@@ -12,13 +12,18 @@ interface ProjectPageProps {
 }
 
 export async function generateStaticParams() {
-  return getCaseStudyProjects().map((project) => ({ slug: project.slug }));
+  const projects = getCaseStudyProjects();
+  if (projects.length === 0) {
+    return [{ slug: "__placeholder__" }];
+  }
+  return projects.map((project) => ({ slug: project.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === "__placeholder__") return {};
   const project = getProjectBySlug(slug);
   if (!project || !project.hasCaseStudy) return {};
 
@@ -37,6 +42,9 @@ export async function generateMetadata({
 
 export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const { slug } = await params;
+  if (slug === "__placeholder__") {
+    notFound();
+  }
   const project = getProjectBySlug(slug);
 
   if (!project || !project.hasCaseStudy) {

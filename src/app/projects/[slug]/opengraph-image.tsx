@@ -6,7 +6,11 @@ export const size = OG_SIZE;
 export const contentType = "image/png";
 
 export async function generateStaticParams() {
-  return getCaseStudyProjects().map((project) => ({ slug: project.slug }));
+  const projects = getCaseStudyProjects();
+  if (projects.length === 0) {
+    return [{ slug: "__placeholder__" }];
+  }
+  return projects.map((project) => ({ slug: project.slug }));
 }
 
 export default async function ProjectOpenGraphImage({

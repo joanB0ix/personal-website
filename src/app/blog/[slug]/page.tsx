@@ -18,13 +18,18 @@ interface BlogPostPageProps {
 }
 
 export async function generateStaticParams() {
-  return getAllPosts().map((post) => ({ slug: post.slug }));
+  const posts = getAllPosts();
+  if (posts.length === 0) {
+    return [{ slug: "__placeholder__" }];
+  }
+  return posts.map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: BlogPostPageProps): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === "__placeholder__") return {};
   const post = getPostBySlug(slug);
   if (!post || (post.draft && process.env.NODE_ENV === "production")) {
     return {};
@@ -53,6 +58,9 @@ export async function generateMetadata({
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
+  if (slug === "__placeholder__") {
+    notFound();
+  }
   const post = getPostBySlug(slug);
 
   if (!post || (post.draft && process.env.NODE_ENV === "production")) {

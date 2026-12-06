@@ -24,6 +24,26 @@ export function BlogList({ posts, tags }: BlogListProps) {
     });
   }, [posts, query, selectedTag]);
 
+  if (posts.length === 0) {
+    return (
+      <div className="rounded-md border border-border bg-bg-subtle/40 px-6 py-10">
+        <p className="font-mono text-xs text-accent">
+          {"//"} no posts published yet
+        </p>
+        <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-fg-muted">
+          The first articles are currently being drafted. Subscribe via the{" "}
+          <Link
+            href="/rss.xml"
+            className="text-fg underline decoration-accent underline-offset-4 transition-colors hover:text-accent"
+          >
+            RSS feed
+          </Link>{" "}
+          to get notified as soon as new writing goes live.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8">
       <div className="space-y-3">
@@ -33,7 +53,7 @@ export function BlogList({ posts, tags }: BlogListProps) {
             aria-hidden="true"
           />
           <input
-            type="search"
+            type="text"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Filter posts by title, summary, or tag..."

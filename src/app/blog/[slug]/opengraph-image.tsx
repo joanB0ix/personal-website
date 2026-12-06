@@ -6,7 +6,11 @@ export const size = OG_SIZE;
 export const contentType = "image/png";
 
 export async function generateStaticParams() {
-  return getAllPosts().map((post) => ({ slug: post.slug }));
+  const posts = getAllPosts();
+  if (posts.length === 0) {
+    return [{ slug: "__placeholder__" }];
+  }
+  return posts.map((post) => ({ slug: post.slug }));
 }
 
 export default async function BlogOpenGraphImage({
