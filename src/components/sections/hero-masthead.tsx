@@ -41,7 +41,6 @@ export function HeroMasthead({
         className="font-serif text-4xl font-medium tracking-tight text-fg sm:text-5xl sm:leading-[1.12]"
       >
         {name}
-        <span className="terminal-cursor" aria-hidden="true" />
       </h1>
 
       <p className="mt-5 max-w-2xl font-serif text-xl leading-relaxed text-fg-muted italic sm:text-2xl">
