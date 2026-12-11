@@ -48,8 +48,8 @@ export function HeroMasthead({
       </p>
 
       <div className="mt-6 max-w-2xl space-y-4 text-[15px] leading-7 text-fg-muted">
-        {about.map((paragraph, index) => (
-          <p key={index}>{paragraph}</p>
+        {about.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
         ))}
       </div>
 

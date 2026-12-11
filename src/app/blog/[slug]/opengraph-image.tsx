@@ -1,4 +1,5 @@
-import { formatDisplayDate, getAllPosts, getPostBySlug } from "@/lib/content";
+import { getAllPosts, getPostBySlug } from "@/lib/content";
+import { formatDisplayDate } from "@/lib/format";
 import { buildStaticSlugParams } from "@/lib/routes";
 import { OG_SIZE, renderOgCard } from "@/lib/og";
 

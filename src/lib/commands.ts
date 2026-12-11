@@ -1,5 +1,16 @@
 export type PaletteGroupName = "Pages" | "Writing" | "Projects" | "Actions";
 
+export type PaletteIconKey =
+  | "home"
+  | "theme-toggle"
+  | "system-theme"
+  | "copy"
+  | "link"
+  | "rss"
+  | "post"
+  | "project"
+  | "arrow";
+
 export type PaletteActionType =
   | "toggle-theme"
   | "system-theme"
@@ -11,9 +22,10 @@ export interface PaletteItem {
   label: string;
   subtitle?: string;
   group: PaletteGroupName;
+  icon: PaletteIconKey;
+  searchText: string;
   href?: string;
   external?: boolean;
-  keywords?: string;
   actionType?: PaletteActionType;
 }
 
@@ -36,97 +48,142 @@ export interface PaletteGroup {
   entries: Array<{ item: PaletteItem; flatIndex: number }>;
 }
 
+export interface PaletteExecutionContext {
+  email: string;
+  getCurrentUrl: () => string;
+  copyText: (text: string) => Promise<boolean>;
+  toggleTheme: () => "light" | "dark";
+  setSystemTheme: () => void;
+  navigateInternal: (href: string) => void;
+  openExternal: (href: string) => void;
+}
+
+export interface PaletteExecutionResult {
+  feedback?: string;
+  close: "none" | "immediate" | "delayed";
+  delayMs?: number;
+}
+
+function createPaletteItem(
+  spec: Omit<PaletteItem, "searchText"> & { keywords?: string }
+): PaletteItem {
+  const { keywords, ...rest } = spec;
+  const searchText = `${rest.label} ${rest.subtitle ?? ""} ${rest.group} ${keywords ?? ""}`.toLowerCase();
+  return { ...rest, searchText };
+}
+
 export function buildPaletteItems(params: {
   email: string;
   posts: readonly PalettePostInput[];
   projects: readonly PaletteProjectInput[];
 }): PaletteItem[] {
   const basePages: PaletteItem[] = [
-    { id: "nav-home", label: "Home", subtitle: "~/", group: "Pages", href: "/" },
-    {
+    createPaletteItem({
+      id: "nav-home",
+      label: "Home",
+      subtitle: "~/",
+      group: "Pages",
+      icon: "home",
+      href: "/",
+    }),
+    createPaletteItem({
       id: "nav-projects",
       label: "Projects",
       subtitle: "~/projects",
       group: "Pages",
+      icon: "arrow",
       href: "/projects",
-    },
-    {
+    }),
+    createPaletteItem({
       id: "nav-blog",
       label: "Blog",
       subtitle: "~/blog",
       group: "Pages",
+      icon: "arrow",
       href: "/blog",
-    },
-    {
+    }),
+    createPaletteItem({
       id: "nav-contact",
       label: "Contact",
       subtitle: "~/#contact",
       group: "Pages",
+      icon: "arrow",
       href: "/#contact",
-    },
+    }),
   ];
 
-  const blogItems: PaletteItem[] = params.posts.map((post) => ({
-    id: `post-${post.slug}`,
-    label: post.title,
-    subtitle: post.date,
-    group: "Writing",
-    href: `/blog/${post.slug}`,
-    keywords: `blog post article ${post.slug}`,
-  }));
+  const blogItems: PaletteItem[] = params.posts.map((post) =>
+    createPaletteItem({
+      id: `post-${post.slug}`,
+      label: post.title,
+      subtitle: post.date,
+      group: "Writing",
+      icon: "post",
+      href: `/blog/${post.slug}`,
+      keywords: `blog post article ${post.slug}`,
+    })
+  );
 
-  const projectItems: PaletteItem[] = params.projects.map((project) => ({
-    id: `project-${project.slug}`,
-    label: project.title,
-    subtitle: project.year,
-    group: "Projects",
-    href: project.href,
-    external: project.external,
-    keywords: `project portfolio ${project.slug}`,
-  }));
+  const projectItems: PaletteItem[] = params.projects.map((project) =>
+    createPaletteItem({
+      id: `project-${project.slug}`,
+      label: project.title,
+      subtitle: project.year,
+      group: "Projects",
+      icon: "project",
+      href: project.href,
+      external: project.external,
+      keywords: `project portfolio ${project.slug}`,
+    })
+  );
 
   const actionItems: PaletteItem[] = [
-    {
+    createPaletteItem({
       id: "action-toggle-theme",
       label: "Toggle light / dark theme",
       subtitle: "Switch color scheme",
       group: "Actions",
+      icon: "theme-toggle",
       keywords: "theme dark light mode appearance",
       actionType: "toggle-theme",
-    },
-    {
+    }),
+    createPaletteItem({
       id: "action-system-theme",
       label: "Use system theme",
       subtitle: "Follow OS preference",
       group: "Actions",
+      icon: "system-theme",
       keywords: "theme system os auto",
       actionType: "system-theme",
-    },
-    {
+    }),
+    createPaletteItem({
       id: "action-copy-email",
       label: "Copy email address",
       subtitle: params.email,
       group: "Actions",
+      icon: "copy",
       keywords: "email contact mail copy",
       actionType: "copy-email",
-    },
-    {
+    }),
+    createPaletteItem({
       id: "action-copy-url",
       label: "Copy current page URL",
       subtitle: "Share link",
       group: "Actions",
+      icon: "link",
       keywords: "share link url copy",
       actionType: "copy-url",
-    },
-    {
+    }),
+    createPaletteItem({
       id: "action-rss",
       label: "Open RSS feed",
       subtitle: "/rss.xml",
       group: "Actions",
+      icon: "rss",
       href: "/rss.xml",
       external: true,
       keywords: "rss feed subscribe xml",
-    },
+    }),
   ];
 
   return [...basePages, ...blogItems, ...projectItems, ...actionItems];
@@ -138,11 +195,7 @@ export function filterPaletteItems(
 ): PaletteItem[] {
   const normalized = query.trim().toLowerCase();
   if (!normalized) return [...items];
-
-  return items.filter((item) => {
-    const haystack = `${item.label} ${item.subtitle ?? ""} ${item.group} ${item.keywords ?? ""}`.toLowerCase();
-    return haystack.includes(normalized);
-  });
+  return items.filter((item) => item.searchText.includes(normalized));
 }
 
 export function groupPaletteItems(
@@ -162,4 +215,53 @@ export function groupPaletteItems(
   });
 
   return groups;
+}
+
+export async function executePaletteItem(
+  item: PaletteItem,
+  ctx: PaletteExecutionContext
+): Promise<PaletteExecutionResult> {
+  switch (item.actionType) {
+    case "toggle-theme": {
+      const next = ctx.toggleTheme();
+      return {
+        feedback: `Switched to ${next} mode`,
+        close: "delayed",
+        delayMs: 320,
+      };
+    }
+    case "system-theme": {
+      ctx.setSystemTheme();
+      return {
+        feedback: "Following system color scheme",
+        close: "delayed",
+        delayMs: 320,
+      };
+    }
+    case "copy-email": {
+      const ok = await ctx.copyText(ctx.email);
+      return ok
+        ? { feedback: `Copied ${ctx.email}`, close: "delayed", delayMs: 480 }
+        : { feedback: ctx.email, close: "none" };
+    }
+    case "copy-url": {
+      const ok = await ctx.copyText(ctx.getCurrentUrl());
+      return ok
+        ? { feedback: "Copied page URL", close: "delayed", delayMs: 480 }
+        : { feedback: "Unable to access clipboard", close: "none" };
+    }
+    default:
+      break;
+  }
+
+  if (item.href) {
+    if (item.external) {
+      ctx.openExternal(item.href);
+    } else {
+      ctx.navigateInternal(item.href);
+    }
+    return { close: "immediate" };
+  }
+
+  return { close: "none" };
 }

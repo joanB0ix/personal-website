@@ -4,16 +4,17 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { siteConfig } from "@/data/site";
 import {
-  formatDisplayDate,
   getAdjacentPosts,
   getAllPosts,
   getPostBySlug,
   isPostVisible,
 } from "@/lib/content";
+import { buildAbsoluteUrl, formatDisplayDate } from "@/lib/format";
 import { buildStaticSlugParams, isPlaceholderSlug } from "@/lib/routes";
 import { MdxContent } from "@/components/mdx/mdx-content";
 import { ShareBar } from "@/components/share-bar";
 import { TableOfContents } from "@/components/table-of-contents";
+import { BackLink } from "@/components/ui/back-link";
 import { TagBadge } from "@/components/ui/tag-badge";
 
 interface BlogPostPageProps {
@@ -44,7 +45,7 @@ export async function generateMetadata({
       publishedTime: post.date,
       authors: [siteConfig.name],
       tags: post.tags,
-      url: `${siteConfig.url}/blog/${post.slug}`,
+      url: buildAbsoluteUrl(siteConfig.url, `/blog/${post.slug}`),
     },
     twitter: {
       card: "summary_large_image",
@@ -66,19 +67,13 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   }
 
   const { prev, next } = getAdjacentPosts(post.slug);
-  const canonicalUrl = `${siteConfig.url}/blog/${post.slug}`;
+  const canonicalUrl = buildAbsoluteUrl(siteConfig.url, `/blog/${post.slug}`);
 
   return (
     <div className="mx-auto max-w-5xl px-5 pt-12 pb-8 sm:px-6 sm:pt-16">
       <div className="mx-auto max-w-3xl xl:mx-0 xl:grid xl:max-w-none xl:grid-cols-[minmax(0,46rem)_210px] xl:justify-center xl:gap-12">
         <article className="min-w-0">
-          <Link
-            href="/blog"
-            className="inline-flex items-center gap-1.5 font-mono text-xs text-fg-subtle transition-colors hover:text-accent"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>back to writing</span>
-          </Link>
+          <BackLink href="/blog" label="back to writing" />
 
           <header className="mt-6 border-b border-border pb-8">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-fg-subtle">

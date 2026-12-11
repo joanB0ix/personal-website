@@ -1,7 +1,8 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CommandPalette } from "@/components/command-palette";
+import { requestOpenCommandPalette } from "@/lib/palette-events";
 
 const mockPush = vi.fn();
 
@@ -19,6 +20,7 @@ describe("CommandPalette", () => {
   const renderPalette = () =>
     render(
       <CommandPalette
+        email="joanboixavalos@gmail.com"
         posts={[{ slug: "aws-notes", title: "AWS Notes", date: "Nov 18, 2026" }]}
         projects={[
           {
@@ -53,9 +55,9 @@ describe("CommandPalette", () => {
     fireEvent.keyDown(window, { key: "k", metaKey: true });
     expect(dialog.open).toBe(false);
 
-    // Open via custom event
+    // Open via typed palette event
     act(() => {
-      window.dispatchEvent(new CustomEvent("open-command-palette"));
+      requestOpenCommandPalette();
     });
     expect(dialog.open).toBe(true);
 
@@ -66,8 +68,10 @@ describe("CommandPalette", () => {
     fireEvent.keyDown(input, { key: "ArrowUp" });
     fireEvent.keyDown(input, { key: "Enter" });
 
-    expect(mockPush).toHaveBeenCalledWith("/blog/aws-notes");
-    expect(dialog.open).toBe(false);
+    await waitFor(() => {
+      expect(mockPush).toHaveBeenCalledWith("/blog/aws-notes");
+      expect(dialog.open).toBe(false);
+    });
   });
 
   it("executes theme, copy, external link, and no-match states cleanly", async () => {
@@ -84,7 +88,7 @@ describe("CommandPalette", () => {
 
     const reopen = () => {
       act(() => {
-        window.dispatchEvent(new CustomEvent("open-command-palette"));
+        requestOpenCommandPalette();
       });
     };
 

@@ -17,59 +17,52 @@ import {
   Sun,
   X,
 } from "lucide-react";
-import { siteConfig } from "@/data/site";
 import { copyTextToClipboard } from "@/lib/clipboard";
 import {
   buildPaletteItems,
+  executePaletteItem,
   filterPaletteItems,
   groupPaletteItems,
+  type PaletteIconKey,
   type PaletteItem,
   type PalettePostInput,
   type PaletteProjectInput,
 } from "@/lib/commands";
 import { cn } from "@/lib/format";
+import { subscribeOpenCommandPalette } from "@/lib/palette-events";
 import { setExplicitColorScheme, toggleColorScheme } from "@/lib/theme";
 import { useDialogLightDismiss } from "@/hooks/use-dialog-light-dismiss";
 
 export interface CommandPaletteProps {
+  email: string;
   posts: readonly PalettePostInput[];
   projects: readonly PaletteProjectInput[];
 }
 
-function CommandIcon({ item }: { item: PaletteItem }) {
-  if (item.id === "nav-home") {
-    return <Home className="h-3.5 w-3.5" aria-hidden="true" />;
-  }
-  if (item.id === "action-toggle-theme") {
-    return (
-      <>
-        <Sun className="theme-icon-to-light h-3.5 w-3.5" aria-hidden="true" />
-        <Moon className="theme-icon-to-dark h-3.5 w-3.5" aria-hidden="true" />
-      </>
-    );
-  }
-  if (item.id === "action-system-theme") {
-    return <Monitor className="h-3.5 w-3.5" aria-hidden="true" />;
-  }
-  if (item.id === "action-copy-email") {
-    return <Copy className="h-3.5 w-3.5" aria-hidden="true" />;
-  }
-  if (item.id === "action-copy-url") {
-    return <Link2 className="h-3.5 w-3.5" aria-hidden="true" />;
-  }
-  if (item.id === "action-rss") {
-    return <Rss className="h-3.5 w-3.5" aria-hidden="true" />;
-  }
-  if (item.group === "Writing") {
-    return <FileText className="h-3.5 w-3.5" aria-hidden="true" />;
-  }
-  if (item.group === "Projects") {
-    return <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />;
-  }
-  return <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />;
-}
+const COMMAND_ICONS: Record<PaletteIconKey, () => React.ReactNode> = {
+  home: () => <Home className="h-3.5 w-3.5" aria-hidden="true" />,
+  "theme-toggle": () => (
+    <>
+      <Sun className="theme-icon-to-light h-3.5 w-3.5" aria-hidden="true" />
+      <Moon className="theme-icon-to-dark h-3.5 w-3.5" aria-hidden="true" />
+    </>
+  ),
+  "system-theme": () => (
+    <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
+  ),
+  copy: () => <Copy className="h-3.5 w-3.5" aria-hidden="true" />,
+  link: () => <Link2 className="h-3.5 w-3.5" aria-hidden="true" />,
+  rss: () => <Rss className="h-3.5 w-3.5" aria-hidden="true" />,
+  post: () => <FileText className="h-3.5 w-3.5" aria-hidden="true" />,
+  project: () => <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />,
+  arrow: () => <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />,
+};
 
-export function CommandPalette({ posts, projects }: CommandPaletteProps) {
+export function CommandPalette({
+  email,
+  posts,
+  projects,
+}: CommandPaletteProps) {
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -120,19 +113,18 @@ export function CommandPalette({ posts, projects }: CommandPaletteProps) {
         }
       }
     };
-    const onCustomOpen = () => openDialog();
 
     window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("open-command-palette", onCustomOpen);
+    const unsubscribePalette = subscribeOpenCommandPalette(openDialog);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("open-command-palette", onCustomOpen);
+      unsubscribePalette();
     };
   }, [closeDialog, openDialog]);
 
   const items = useMemo(
-    () => buildPaletteItems({ email: siteConfig.email, posts, projects }),
-    [posts, projects]
+    () => buildPaletteItems({ email, posts, projects }),
+    [email, posts, projects]
   );
 
   const filtered = useMemo(
@@ -156,41 +148,24 @@ export function CommandPalette({ posts, projects }: CommandPaletteProps) {
     item: PaletteItem,
     dialog: HTMLDialogElement | null
   ) => {
-    if (item.actionType === "toggle-theme") {
-      const next = toggleColorScheme();
-      setFeedback(`Switched to ${next} mode`);
-      scheduleClose(dialog, 320);
-      return;
+    const result = await executePaletteItem(item, {
+      email,
+      getCurrentUrl: () => window.location.href,
+      copyText: copyTextToClipboard,
+      toggleTheme: toggleColorScheme,
+      setSystemTheme: () => setExplicitColorScheme("light dark"),
+      navigateInternal: (href) => router.push(href),
+      openExternal: (href) => window.open(href, "_blank", "noopener,noreferrer"),
+    });
+
+    if (result.feedback) {
+      setFeedback(result.feedback);
     }
 
-    if (item.actionType === "system-theme") {
-      setExplicitColorScheme("light dark");
-      setFeedback("Following system color scheme");
-      scheduleClose(dialog, 320);
-      return;
-    }
-
-    if (item.actionType === "copy-email") {
-      const ok = await copyTextToClipboard(siteConfig.email);
-      setFeedback(ok ? `Copied ${siteConfig.email}` : siteConfig.email);
-      if (ok) scheduleClose(dialog, 480);
-      return;
-    }
-
-    if (item.actionType === "copy-url") {
-      const ok = await copyTextToClipboard(window.location.href);
-      setFeedback(ok ? "Copied page URL" : "Unable to access clipboard");
-      if (ok) scheduleClose(dialog, 480);
-      return;
-    }
-
-    if (item.href) {
+    if (result.close === "immediate") {
       if (dialog?.open) dialog.close();
-      if (item.external) {
-        window.open(item.href, "_blank", "noopener,noreferrer");
-      } else {
-        router.push(item.href);
-      }
+    } else if (result.close === "delayed") {
+      scheduleClose(dialog, result.delayMs ?? 320);
     }
   };
 
@@ -303,7 +278,7 @@ export function CommandPalette({ posts, projects }: CommandPaletteProps) {
                               isSelected ? "text-accent" : "text-fg-subtle"
                             }
                           >
-                            <CommandIcon item={item} />
+                            {COMMAND_ICONS[item.icon]()}
                           </span>
                           <span className="truncate">{item.label}</span>
                         </span>

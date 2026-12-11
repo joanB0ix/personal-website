@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { HeadingItem } from "@/lib/content";
+import { cn } from "@/lib/format";
 
 interface TableOfContentsProps {
   headings: HeadingItem[];
@@ -18,12 +19,22 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
 
     if (elements.length === 0) return;
 
+    const visibleIds = new Set<string>();
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
+            visibleIds.add(entry.target.id);
+          } else {
+            visibleIds.delete(entry.target.id);
           }
+        }
+
+        const firstVisible = headings.find((heading) =>
+          visibleIds.has(heading.id)
+        );
+        if (firstVisible) {
+          setActiveId(firstVisible.id);
         }
       },
       { rootMargin: "-88px 0px -70% 0px", threshold: 0 }
@@ -35,18 +46,19 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
 
   if (headings.length < 2) return null;
 
+  const resolvedActiveId = headings.some((h) => h.id === activeId)
+    ? activeId
+    : (headings[0]?.id ?? "");
+
   return (
-    <aside
-      aria-label="Table of contents"
-      className="hidden xl:block"
-    >
+    <aside aria-label="Table of contents" className="hidden xl:block">
       <div className="sticky top-24 border-l border-border pl-4">
         <div className="mb-3 font-mono text-[11px] uppercase tracking-wider text-fg-subtle">
           on this page
         </div>
         <ul className="space-y-2 text-xs leading-snug">
           {headings.map((heading) => {
-            const isActive = activeId === heading.id;
+            const isActive = resolvedActiveId === heading.id;
             return (
               <li
                 key={heading.id}
@@ -54,11 +66,12 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
               >
                 <a
                   href={`#${heading.id}`}
-                  className={`block transition-colors ${
+                  className={cn(
+                    "block transition-colors",
                     isActive
                       ? "font-medium text-accent"
                       : "text-fg-subtle hover:text-fg"
-                  }`}
+                  )}
                 >
                   {heading.text}
                 </a>

@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildAbsoluteUrl,
   cn,
   escapeXml,
+  extractHostname,
   formatDisplayDate,
   normalizeBaseUrl,
+  resolveSiteUrl,
 } from "@/lib/format";
 
 describe("format utilities", () => {
@@ -44,6 +47,46 @@ describe("format utilities", () => {
       expect(normalizeBaseUrl("https://joanboix.dev")).toBe(
         "https://joanboix.dev"
       );
+    });
+  });
+
+  describe("buildAbsoluteUrl", () => {
+    it("joins base URL and pathname consistently", () => {
+      expect(buildAbsoluteUrl("https://joanboix.dev/", "/")).toBe(
+        "https://joanboix.dev/"
+      );
+      expect(buildAbsoluteUrl("https://joanboix.dev/", "/blog/hello")).toBe(
+        "https://joanboix.dev/blog/hello"
+      );
+      expect(buildAbsoluteUrl("https://joanboix.dev", "rss.xml")).toBe(
+        "https://joanboix.dev/rss.xml"
+      );
+    });
+  });
+
+  describe("resolveSiteUrl", () => {
+    it("prefers NEXT_PUBLIC_SITE_URL, then VERCEL_PROJECT_PRODUCTION_URL, then fallback", () => {
+      expect(
+        resolveSiteUrl({
+          NEXT_PUBLIC_SITE_URL: "https://custom.example.com/",
+          VERCEL_PROJECT_PRODUCTION_URL: "preview.vercel.app",
+        })
+      ).toBe("https://custom.example.com");
+
+      expect(
+        resolveSiteUrl({
+          VERCEL_PROJECT_PRODUCTION_URL: "personal.vercel.app/",
+        })
+      ).toBe("https://personal.vercel.app");
+
+      expect(resolveSiteUrl({})).toBe("https://joanboix.dev");
+    });
+  });
+
+  describe("extractHostname", () => {
+    it("returns host for valid URLs and falls back on invalid URLs", () => {
+      expect(extractHostname("https://joanboix.dev/blog")).toBe("joanboix.dev");
+      expect(extractHostname("not-a-valid-url")).toBe("joanboix.dev");
     });
   });
 });

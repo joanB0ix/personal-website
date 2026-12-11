@@ -2,6 +2,13 @@ import type { HeadingItem } from "@/lib/markdown";
 
 export type { HeadingItem };
 
+export type ContentCollection = "blog" | "projects";
+
+export interface ContentSource {
+  listSlugs(collection: ContentCollection): string[];
+  readRaw(collection: ContentCollection, slug: string): string | null;
+}
+
 export interface BlogPostMeta {
   slug: string;
   title: string;

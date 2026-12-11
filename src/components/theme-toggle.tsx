@@ -2,12 +2,16 @@
 
 import { useEffect } from "react";
 import { Moon, Sun } from "lucide-react";
-import { syncColorSchemeFromStorage, toggleColorScheme } from "@/lib/theme";
+import {
+  COLOR_SCHEME_STORAGE_KEY,
+  syncColorSchemeFromStorage,
+  toggleColorScheme,
+} from "@/lib/theme";
 
 export function ThemeToggle() {
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
-      if (event.key === "color-scheme" || event.key === null) {
+      if (event.key === COLOR_SCHEME_STORAGE_KEY || event.key === null) {
         syncColorSchemeFromStorage();
       }
     };

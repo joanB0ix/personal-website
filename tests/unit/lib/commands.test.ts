@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   buildPaletteItems,
+  executePaletteItem,
   filterPaletteItems,
   groupPaletteItems,
+  type PaletteExecutionContext,
 } from "@/lib/commands";
 
 describe("command palette pure logic", () => {
@@ -51,5 +53,93 @@ describe("command palette pure logic", () => {
 
     const flatIndices = groups.flatMap((g) => g.entries.map((e) => e.flatIndex));
     expect(flatIndices).toEqual(items.map((_, idx) => idx));
+  });
+
+  it("executes all action types and navigation items cleanly", async () => {
+    const createCtx = (
+      overrides?: Partial<PaletteExecutionContext>
+    ): PaletteExecutionContext => ({
+      email: "joan@example.com",
+      getCurrentUrl: () => "https://joanboix.dev/blog",
+      copyText: vi.fn().mockResolvedValue(true),
+      toggleTheme: vi.fn().mockReturnValue("dark"),
+      setSystemTheme: vi.fn(),
+      navigateInternal: vi.fn(),
+      openExternal: vi.fn(),
+      ...overrides,
+    });
+
+    const toggleItem = items.find((i) => i.id === "action-toggle-theme")!;
+    expect(await executePaletteItem(toggleItem, createCtx())).toEqual({
+      feedback: "Switched to dark mode",
+      close: "delayed",
+      delayMs: 320,
+    });
+
+    const sysItem = items.find((i) => i.id === "action-system-theme")!;
+    const sysCtx = createCtx();
+    expect(await executePaletteItem(sysItem, sysCtx)).toEqual({
+      feedback: "Following system color scheme",
+      close: "delayed",
+      delayMs: 320,
+    });
+    expect(sysCtx.setSystemTheme).toHaveBeenCalledTimes(1);
+
+    const emailItem = items.find((i) => i.id === "action-copy-email")!;
+    expect(await executePaletteItem(emailItem, createCtx())).toEqual({
+      feedback: "Copied joan@example.com",
+      close: "delayed",
+      delayMs: 480,
+    });
+    expect(
+      await executePaletteItem(
+        emailItem,
+        createCtx({ copyText: vi.fn().mockResolvedValue(false) })
+      )
+    ).toEqual({
+      feedback: "joan@example.com",
+      close: "none",
+    });
+
+    const urlItem = items.find((i) => i.id === "action-copy-url")!;
+    expect(await executePaletteItem(urlItem, createCtx())).toEqual({
+      feedback: "Copied page URL",
+      close: "delayed",
+      delayMs: 480,
+    });
+    expect(
+      await executePaletteItem(
+        urlItem,
+        createCtx({ copyText: vi.fn().mockResolvedValue(false) })
+      )
+    ).toEqual({
+      feedback: "Unable to access clipboard",
+      close: "none",
+    });
+
+    const postItem = items.find((i) => i.id === "post-rust-cli")!;
+    const navCtx = createCtx();
+    expect(await executePaletteItem(postItem, navCtx)).toEqual({
+      close: "immediate",
+    });
+    expect(navCtx.navigateInternal).toHaveBeenCalledWith("/blog/rust-cli");
+
+    const rssItem = items.find((i) => i.id === "action-rss")!;
+    const extCtx = createCtx();
+    expect(await executePaletteItem(rssItem, extCtx)).toEqual({
+      close: "immediate",
+    });
+    expect(extCtx.openExternal).toHaveBeenCalledWith("/rss.xml");
+
+    const noopItem = {
+      id: "noop",
+      label: "Noop",
+      group: "Actions" as const,
+      icon: "arrow" as const,
+      searchText: "noop",
+    };
+    expect(await executePaletteItem(noopItem, createCtx())).toEqual({
+      close: "none",
+    });
   });
 });

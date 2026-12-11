@@ -5,7 +5,7 @@ import { CopyEmailButton } from "@/components/copy-email-button";
 import { ShareBar } from "@/components/share-bar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CodeBlock } from "@/components/mdx/code-block";
-import { Callout, MdxLink, Terminal } from "@/components/mdx/mdx-content";
+import { Callout, MdxLink, Terminal } from "@/components/mdx/mdx-primitives";
 import { TableOfContents } from "@/components/table-of-contents";
 
 describe("interactive components", () => {
@@ -165,10 +165,24 @@ describe("interactive components", () => {
     expect(screen.getByLabelText("Table of contents")).toBeInTheDocument();
     expect(observe).toHaveBeenCalledTimes(2);
 
-    const target = document.getElementById("details")!;
+    const introTarget = document.getElementById("intro")!;
+    const detailsTarget = document.getElementById("details")!;
     act(() => {
       observerCallback?.(
-        [{ isIntersecting: true, target } as unknown as IntersectionObserverEntry],
+        [
+          { isIntersecting: true, target: detailsTarget } as unknown as IntersectionObserverEntry,
+          { isIntersecting: true, target: introTarget } as unknown as IntersectionObserverEntry,
+        ],
+        {} as IntersectionObserver
+      );
+    });
+    expect(screen.getByRole("link", { name: "Intro" }).className).toContain(
+      "text-accent"
+    );
+
+    act(() => {
+      observerCallback?.(
+        [{ isIntersecting: false, target: introTarget } as unknown as IntersectionObserverEntry],
         {} as IntersectionObserver
       );
     });

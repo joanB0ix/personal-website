@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { formatDisplayDate, type BlogPostMeta } from "@/lib/content";
+import type { BlogPostMeta } from "@/lib/content";
+import { formatDisplayDate } from "@/lib/format";
 import { SectionHeader } from "@/components/section-header";
 import { EmptyState } from "@/components/ui/empty-state";
+import { TagBadge } from "@/components/ui/tag-badge";
 
 interface RecentWritingProps {
   posts: readonly BlogPostMeta[];
@@ -55,7 +57,9 @@ export function RecentWriting({ posts }: RecentWritingProps) {
                   <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-fg-subtle">
                     <span>{post.readingTimeMinutes} min read</span>
                     {post.tags.map((tag) => (
-                      <span key={tag}>#{tag}</span>
+                      <TagBadge key={tag} variant="plain">
+                        #{tag}
+                      </TagBadge>
                     ))}
                   </div>
                 </div>

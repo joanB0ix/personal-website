@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { subscribeOpenCommandPalette } from "@/lib/palette-events";
 
 const mockPathname = vi.fn(() => "/blog/my-post");
 
@@ -14,9 +15,9 @@ describe("SiteHeader & SiteFooter", () => {
   it("renders dynamic breadcrumbs, active nav link, and dispatches palette event", async () => {
     const user = userEvent.setup();
     const openSpy = vi.fn();
-    window.addEventListener("open-command-palette", openSpy);
+    const unsubscribe = subscribeOpenCommandPalette(openSpy);
 
-    render(<SiteHeader />);
+    render(<SiteHeader shortHandle="joan" />);
     expect(screen.getByRole("link", { name: "~/joan" })).toHaveAttribute(
       "href",
       "/"
@@ -31,7 +32,7 @@ describe("SiteHeader & SiteFooter", () => {
     await user.click(screen.getByRole("button", { name: "Open command palette" }));
     expect(openSpy).toHaveBeenCalledTimes(1);
 
-    window.removeEventListener("open-command-palette", openSpy);
+    unsubscribe();
   });
 
   it("renders SiteFooter with copyright and RSS link", () => {

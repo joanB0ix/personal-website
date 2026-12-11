@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { BackLink } from "@/components/ui/back-link";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ExternalLink } from "@/components/ui/external-link";
 import { PageHeader } from "@/components/ui/page-header";
@@ -64,5 +65,17 @@ describe("shared UI primitives", () => {
       "href",
       "/projects"
     );
+  });
+
+  it("renders BackLink in subtle and button variants", () => {
+    const { rerender } = render(<BackLink href="/blog" label="back to writing" />);
+    const subtle = screen.getByRole("link", { name: "back to writing" });
+    expect(subtle).toHaveAttribute("href", "/blog");
+    expect(subtle.className).not.toContain("border-border-strong");
+
+    rerender(<BackLink href="/" label="cd ~/joan" variant="button" />);
+    const btn = screen.getByRole("link", { name: "cd ~/joan" });
+    expect(btn).toHaveAttribute("href", "/");
+    expect(btn.className).toContain("border-border-strong");
   });
 });

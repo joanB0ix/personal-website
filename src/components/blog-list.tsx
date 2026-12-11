@@ -1,11 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
 import type { BlogPostMeta } from "@/lib/content";
+import {
+  filterIndexedBlogPosts,
+  indexBlogPosts,
+} from "@/lib/blog-filter";
 import { cn } from "@/lib/format";
 import { EmptyState } from "@/components/ui/empty-state";
+import { TagBadge } from "@/components/ui/tag-badge";
 
 export interface BlogListProps {
   posts: Array<BlogPostMeta & { formattedDate: string }>;
@@ -15,16 +20,14 @@ export interface BlogListProps {
 export function BlogList({ posts, tags }: BlogListProps) {
   const [query, setQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const deferredQuery = useDeferredValue(query);
 
-  const filteredPosts = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return posts.filter((post) => {
-      if (selectedTag && !post.tags.includes(selectedTag)) return false;
-      if (!q) return true;
-      const haystack = `${post.title} ${post.summary} ${post.tags.join(" ")}`.toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [posts, query, selectedTag]);
+  const indexedPosts = useMemo(() => indexBlogPosts(posts), [posts]);
+
+  const filteredPosts = useMemo(
+    () => filterIndexedBlogPosts(indexedPosts, deferredQuery, selectedTag),
+    [indexedPosts, deferredQuery, selectedTag]
+  );
 
   if (posts.length === 0) {
     return (
@@ -147,12 +150,9 @@ export function BlogList({ posts, tags }: BlogListProps) {
                 {post.tags.length > 0 ? (
                   <div className="mt-3 flex flex-wrap gap-2">
                     {post.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="font-mono text-[11px] text-fg-subtle"
-                      >
+                      <TagBadge key={tag} variant="plain">
                         #{tag}
-                      </span>
+                      </TagBadge>
                     ))}
                   </div>
                 ) : null}

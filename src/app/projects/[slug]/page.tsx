@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/data/site";
 import { getCaseStudyProjects, getProjectBySlug } from "@/lib/content";
+import { buildAbsoluteUrl } from "@/lib/format";
 import { buildStaticSlugParams, isPlaceholderSlug } from "@/lib/routes";
 import { MdxContent } from "@/components/mdx/mdx-content";
 import { ShareBar } from "@/components/share-bar";
+import { BackLink } from "@/components/ui/back-link";
 import { ExternalLink } from "@/components/ui/external-link";
 import { TagBadge } from "@/components/ui/tag-badge";
 
@@ -37,7 +38,7 @@ export async function generateMetadata({
       type: "article",
       title: project.title,
       description: project.summary,
-      url: `${siteConfig.url}/projects/${project.slug}`,
+      url: buildAbsoluteUrl(siteConfig.url, `/projects/${project.slug}`),
     },
   };
 }
@@ -53,17 +54,14 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
     notFound();
   }
 
-  const canonicalUrl = `${siteConfig.url}/projects/${project.slug}`;
+  const canonicalUrl = buildAbsoluteUrl(
+    siteConfig.url,
+    `/projects/${project.slug}`
+  );
 
   return (
     <article className="mx-auto max-w-3xl px-5 pt-12 pb-8 sm:px-6 sm:pt-16">
-      <Link
-        href="/projects"
-        className="inline-flex items-center gap-1.5 font-mono text-xs text-fg-subtle transition-colors hover:text-accent"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>back to projects</span>
-      </Link>
+      <BackLink href="/projects" label="back to projects" />
 
       <header className="mt-6 border-b border-border pb-8">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-fg-subtle">

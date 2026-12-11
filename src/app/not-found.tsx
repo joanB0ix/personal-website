@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { siteConfig } from "@/data/site";
+import { BackLink } from "@/components/ui/back-link";
 
 export default function NotFound() {
   return (
@@ -15,13 +15,12 @@ export default function NotFound() {
         head back home or press <code className="font-mono text-fg">⌘K</code>{" "}
         to search the site.
       </p>
-      <Link
+      <BackLink
         href="/"
-        className="mt-8 inline-flex items-center gap-1.5 rounded-md border border-border-strong bg-bg-subtle px-3.5 py-2 font-mono text-xs text-fg transition-colors hover:border-accent hover:text-accent"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>cd ~/joan</span>
-      </Link>
+        label={`cd ~/${siteConfig.shortHandle}`}
+        variant="button"
+        className="mt-8"
+      />
     </div>
   );
 }

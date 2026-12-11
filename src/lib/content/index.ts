@@ -3,9 +3,10 @@ import { cache } from "react";
 import { FileSystemContentSource } from "@/lib/content/source";
 import {
   ContentRepository,
+  collectUniqueTags,
+  findAdjacentPosts,
   resolveProjectPrimaryLink,
 } from "@/lib/content/repository";
-import { formatDisplayDate } from "@/lib/format";
 
 const CONTENT_ROOT = path.join(process.cwd(), "content");
 
@@ -18,9 +19,9 @@ export const getPostBySlug = cache((slug: string) =>
   defaultRepository.getPostBySlug(slug)
 );
 export const getAllPosts = cache(() => defaultRepository.getAllPosts());
-export const getAllTags = cache(() => defaultRepository.getAllTags());
+export const getAllTags = cache(() => collectUniqueTags(getAllPosts()));
 export const getAdjacentPosts = cache((slug: string) =>
-  defaultRepository.getAdjacentPosts(slug)
+  findAdjacentPosts(getAllPosts(), slug)
 );
 export const isPostVisible = (post: { draft: boolean }) =>
   defaultRepository.isPostVisible(post);
@@ -30,12 +31,16 @@ export const getProjectBySlug = cache((slug: string) =>
 );
 export const getAllProjects = cache(() => defaultRepository.getAllProjects());
 export const getFeaturedProjects = cache(() =>
-  defaultRepository.getFeaturedProjects()
+  getAllProjects().filter((project) => project.featured)
 );
 export const getCaseStudyProjects = cache(() =>
-  defaultRepository.getCaseStudyProjects()
+  getAllProjects().filter((project) => project.hasCaseStudy)
 );
 
-export { ContentRepository, resolveProjectPrimaryLink, formatDisplayDate };
-export * from "@/lib/content/types";
-export * from "@/lib/content/source";
+export {
+  ContentRepository,
+  collectUniqueTags,
+  findAdjacentPosts,
+  resolveProjectPrimaryLink,
+};
+export type * from "@/lib/content/types";

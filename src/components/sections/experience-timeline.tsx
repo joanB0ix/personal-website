@@ -103,8 +103,8 @@ export function ExperienceTimeline({
                       </p>
 
                       <ul className="mt-3 space-y-2 text-sm leading-relaxed text-fg-muted">
-                        {role.highlights.map((bullet, idx) => (
-                          <li key={idx} className="flex gap-2.5">
+                        {role.highlights.map((bullet) => (
+                          <li key={bullet} className="flex gap-2.5">
                             <span
                               className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent"
                               aria-hidden="true"

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Rss } from "lucide-react";
-import { formatDisplayDate, getAllPosts, getAllTags } from "@/lib/content";
+import { getAllPosts, getAllTags } from "@/lib/content";
+import { formatDisplayDate } from "@/lib/format";
 import { BlogList } from "@/components/blog-list";
 import { PageHeader } from "@/components/ui/page-header";
 

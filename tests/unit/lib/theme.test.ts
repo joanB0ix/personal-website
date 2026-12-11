@@ -3,6 +3,7 @@ import {
   COLOR_SCHEME_STORAGE_KEY,
   ThemeController,
   applyColorScheme,
+  buildColorSchemeInitScript,
   getResolvedScheme,
   getStoredScheme,
   getSystemScheme,
@@ -139,5 +140,11 @@ describe("browser theme module exports", () => {
     expect(getStoredScheme()).toBeNull();
     expect(() => setExplicitColorScheme("dark")).not.toThrow();
     expect(() => setExplicitColorScheme("light dark")).not.toThrow();
+  });
+
+  it("builds inline FOUC-prevention script referencing COLOR_SCHEME_STORAGE_KEY", () => {
+    const script = buildColorSchemeInitScript();
+    expect(script).toContain(JSON.stringify(COLOR_SCHEME_STORAGE_KEY));
+    expect(script).toContain(`meta[name="color-scheme"]`);
   });
 });

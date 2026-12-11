@@ -3,6 +3,12 @@ export type ColorSchemePreference = ConcreteScheme | "light dark";
 
 export const COLOR_SCHEME_STORAGE_KEY = "color-scheme";
 
+export function buildColorSchemeInitScript(
+  storageKey: string = COLOR_SCHEME_STORAGE_KEY
+): string {
+  return `try{var s=localStorage.getItem(${JSON.stringify(storageKey)});if(s==="light"||s==="dark"){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s;}}catch(e){}`;
+}
+
 export interface ThemeAdapter {
   readStored(): string | null;
   writeStored(value: ConcreteScheme): void;

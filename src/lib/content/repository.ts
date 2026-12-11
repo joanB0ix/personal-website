@@ -1,9 +1,9 @@
 import matter from "gray-matter";
 import { computeReadingStats, extractHeadings } from "@/lib/markdown";
-import type { ContentSource } from "@/lib/content/source";
 import type {
   BlogPost,
   BlogPostMeta,
+  ContentSource,
   Project,
   ProjectMeta,
   ProjectPrimaryLink,
@@ -26,6 +26,31 @@ export function resolveProjectPrimaryLink(
   return null;
 }
 
+export function collectUniqueTags(
+  posts: readonly Pick<BlogPostMeta, "tags">[]
+): string[] {
+  const tagSet = new Set<string>();
+  for (const post of posts) {
+    for (const tag of post.tags) {
+      tagSet.add(tag);
+    }
+  }
+  return Array.from(tagSet).sort();
+}
+
+export function findAdjacentPosts<T extends Pick<BlogPostMeta, "slug">>(
+  posts: readonly T[],
+  slug: string
+): { prev: T | null; next: T | null } {
+  const index = posts.findIndex((post) => post.slug === slug);
+  if (index === -1) return { prev: null, next: null };
+
+  return {
+    prev: posts[index + 1] ?? null,
+    next: posts[index - 1] ?? null,
+  };
+}
+
 export class ContentRepository {
   private readonly includeDrafts: boolean;
 
@@ -36,7 +61,9 @@ export class ContentRepository {
     this.includeDrafts = options?.includeDrafts ?? false;
   }
 
-  getPostBySlug(slug: string): BlogPost | null {
+  private readPostMeta(
+    slug: string
+  ): { meta: BlogPostMeta; content: string } | null {
     const raw = this.source.readRaw("blog", slug);
     if (raw === null) return null;
 
@@ -44,16 +71,54 @@ export class ContentRepository {
     const { wordCount, readingTimeMinutes } = computeReadingStats(content);
 
     return {
-      slug,
-      title: String(data.title ?? slug),
-      date: String(data.date ?? "2026-01-01"),
-      summary: String(data.summary ?? ""),
-      tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
-      draft: Boolean(data.draft),
-      readingTimeMinutes,
-      wordCount,
+      meta: {
+        slug,
+        title: String(data.title ?? slug),
+        date: String(data.date ?? "2026-01-01"),
+        summary: String(data.summary ?? ""),
+        tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
+        draft: Boolean(data.draft),
+        readingTimeMinutes,
+        wordCount,
+      },
       content,
-      headings: extractHeadings(content),
+    };
+  }
+
+  private readProjectRecord(
+    slug: string
+  ): { meta: ProjectMeta; content: string } | null {
+    const raw = this.source.readRaw("projects", slug);
+    if (raw === null) return null;
+
+    const { data, content } = matter(raw);
+
+    return {
+      meta: {
+        slug,
+        title: String(data.title ?? slug),
+        year: String(data.year ?? "2026"),
+        summary: String(data.summary ?? ""),
+        role: String(data.role ?? "Creator"),
+        stack: Array.isArray(data.stack) ? data.stack.map(String) : [],
+        github: data.github ? String(data.github) : undefined,
+        live: data.live ? String(data.live) : undefined,
+        featured: Boolean(data.featured),
+        hasCaseStudy: Boolean(data.hasCaseStudy) && content.trim().length > 0,
+        order: typeof data.order === "number" ? data.order : 99,
+      },
+      content,
+    };
+  }
+
+  getPostBySlug(slug: string): BlogPost | null {
+    const record = this.readPostMeta(slug);
+    if (!record) return null;
+
+    return {
+      ...record.meta,
+      content: record.content,
+      headings: extractHeadings(record.content),
     };
   }
 
@@ -66,19 +131,9 @@ export class ContentRepository {
     const posts: BlogPostMeta[] = [];
 
     for (const slug of slugs) {
-      const post = this.getPostBySlug(slug);
-      if (!post || !this.isPostVisible(post)) continue;
-
-      posts.push({
-        slug: post.slug,
-        title: post.title,
-        date: post.date,
-        summary: post.summary,
-        tags: post.tags,
-        draft: post.draft,
-        readingTimeMinutes: post.readingTimeMinutes,
-        wordCount: post.wordCount,
-      });
+      const record = this.readPostMeta(slug);
+      if (!record || !this.isPostVisible(record.meta)) continue;
+      posts.push(record.meta);
     }
 
     return posts.sort((a, b) =>
@@ -87,50 +142,26 @@ export class ContentRepository {
   }
 
   getAllTags(): string[] {
-    const tagSet = new Set<string>();
-    for (const post of this.getAllPosts()) {
-      for (const tag of post.tags) {
-        tagSet.add(tag);
-      }
-    }
-    return Array.from(tagSet).sort();
+    return collectUniqueTags(this.getAllPosts());
   }
 
   getAdjacentPosts(slug: string): {
     prev: BlogPostMeta | null;
     next: BlogPostMeta | null;
   } {
-    const posts = this.getAllPosts();
-    const index = posts.findIndex((post) => post.slug === slug);
-    if (index === -1) return { prev: null, next: null };
-
-    return {
-      prev: posts[index + 1] ?? null,
-      next: posts[index - 1] ?? null,
-    };
+    return findAdjacentPosts(this.getAllPosts(), slug);
   }
 
   getProjectBySlug(slug: string): Project | null {
-    const raw = this.source.readRaw("projects", slug);
-    if (raw === null) return null;
+    const record = this.readProjectRecord(slug);
+    if (!record) return null;
 
-    const { data, content } = matter(raw);
-    const { readingTimeMinutes } = computeReadingStats(content);
+    const { readingTimeMinutes } = computeReadingStats(record.content);
 
     return {
-      slug,
-      title: String(data.title ?? slug),
-      year: String(data.year ?? "2026"),
-      summary: String(data.summary ?? ""),
-      role: String(data.role ?? "Creator"),
-      stack: Array.isArray(data.stack) ? data.stack.map(String) : [],
-      github: data.github ? String(data.github) : undefined,
-      live: data.live ? String(data.live) : undefined,
-      featured: Boolean(data.featured),
-      hasCaseStudy: Boolean(data.hasCaseStudy) && content.trim().length > 0,
-      order: typeof data.order === "number" ? data.order : 99,
-      content,
-      headings: extractHeadings(content),
+      ...record.meta,
+      content: record.content,
+      headings: extractHeadings(record.content),
       readingTimeMinutes,
     };
   }
@@ -140,22 +171,9 @@ export class ContentRepository {
     const projects: ProjectMeta[] = [];
 
     for (const slug of slugs) {
-      const project = this.getProjectBySlug(slug);
-      if (!project) continue;
-
-      projects.push({
-        slug: project.slug,
-        title: project.title,
-        year: project.year,
-        summary: project.summary,
-        role: project.role,
-        stack: project.stack,
-        github: project.github,
-        live: project.live,
-        featured: project.featured,
-        hasCaseStudy: project.hasCaseStudy,
-        order: project.order,
-      });
+      const record = this.readProjectRecord(slug);
+      if (!record) continue;
+      projects.push(record.meta);
     }
 
     return projects.sort((a, b) => {

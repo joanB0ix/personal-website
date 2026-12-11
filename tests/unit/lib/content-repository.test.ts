@@ -4,8 +4,8 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   ContentRepository,
-  FileSystemContentSource,
-  InMemoryContentSource,
+  collectUniqueTags,
+  findAdjacentPosts,
   getAdjacentPosts,
   getAllPosts,
   getAllProjects,
@@ -17,6 +17,8 @@ import {
   isPostVisible,
   resolveProjectPrimaryLink,
 } from "@/lib/content";
+import { FileSystemContentSource } from "@/lib/content/source";
+import { InMemoryContentSource } from "../../helpers/in-memory-content-source";
 
 const SAMPLE_POST_OLD = `---
 title: "Older Post"
@@ -221,5 +223,32 @@ describe("default cached content exports", () => {
       next: null,
     });
     expect(isPostVisible({ draft: false })).toBe(true);
+  });
+});
+
+describe("pure content helpers", () => {
+  it("collectUniqueTags returns deduplicated sorted tags", () => {
+    expect(
+      collectUniqueTags([
+        { tags: ["rust", "aws"] },
+        { tags: ["aws", "nextjs"] },
+      ])
+    ).toEqual(["aws", "nextjs", "rust"]);
+  });
+
+  it("findAdjacentPosts returns prev/next neighbors and nulls at bounds", () => {
+    const items = [{ slug: "a" }, { slug: "b" }, { slug: "c" }];
+    expect(findAdjacentPosts(items, "a")).toEqual({
+      prev: { slug: "b" },
+      next: null,
+    });
+    expect(findAdjacentPosts(items, "b")).toEqual({
+      prev: { slug: "c" },
+      next: { slug: "a" },
+    });
+    expect(findAdjacentPosts(items, "missing")).toEqual({
+      prev: null,
+      next: null,
+    });
   });
 });

@@ -4,11 +4,12 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { siteConfig } from "@/data/site";
 import {
-  formatDisplayDate,
   getAllPosts,
   getAllProjects,
   resolveProjectPrimaryLink,
 } from "@/lib/content";
+import { formatDisplayDate } from "@/lib/format";
+import { buildColorSchemeInitScript } from "@/lib/theme";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CommandPalette } from "@/components/command-palette";
@@ -65,7 +66,7 @@ export const metadata: Metadata = {
   },
 };
 
-const colorSchemeInitScript = `try{var s=localStorage.getItem("color-scheme");if(s==="light"||s==="dark"){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=s;}}catch(e){}`;
+const colorSchemeInitScript = buildColorSchemeInitScript();
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const posts = getAllPosts().map((post) => ({
@@ -108,14 +109,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
 
-        <SiteHeader />
+        <SiteHeader shortHandle={siteConfig.shortHandle} />
 
         <main id="main-content" className="flex-1">
           {children}
         </main>
 
         <SiteFooter />
-        <CommandPalette posts={posts} projects={projects} />
+        <CommandPalette
+          email={siteConfig.email}
+          posts={posts}
+          projects={projects}
+        />
         <Analytics />
         <SpeedInsights />
       </body>

@@ -27,3 +27,34 @@ export function escapeXml(value: string): string {
 export function normalizeBaseUrl(url: string): string {
   return url.replace(/\/+$/, "");
 }
+
+export function buildAbsoluteUrl(baseUrl: string, pathname = "/"): string {
+  const normalizedBase = normalizeBaseUrl(baseUrl);
+  if (pathname === "/") {
+    return `${normalizedBase}/`;
+  }
+  const normalizedPath = pathname.startsWith("/") ? pathname : `/${pathname}`;
+  return `${normalizedBase}${normalizedPath}`;
+}
+
+export function resolveSiteUrl(
+  env: Record<string, string | undefined> = process.env
+): string {
+  const explicitUrl = env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (explicitUrl) {
+    return normalizeBaseUrl(explicitUrl);
+  }
+  const vercelUrl = env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercelUrl) {
+    return normalizeBaseUrl(`https://${vercelUrl}`);
+  }
+  return "https://joanboix.dev";
+}
+
+export function extractHostname(url: string): string {
+  try {
+    return new URL(url).host || "joanboix.dev";
+  } catch {
+    return "joanboix.dev";
+  }
+}

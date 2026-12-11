@@ -1,3 +1,5 @@
+import { resolveSiteUrl } from "@/lib/format";
+
 export interface ExperienceRole {
   title: string;
   period: string;
@@ -28,11 +30,7 @@ export const siteConfig = {
   role: "Software Development Engineer II",
   location: "Madrid, ES",
   availability: "Full-stack & AWS",
-  url:
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : "https://joanboix.dev"),
+  url: resolveSiteUrl(),
   email: "joanboixavalos@gmail.com",
   // Set to "/resume.pdf" once you place your file in public/resume.pdf
   resumeUrl: undefined as string | undefined,

@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { siteConfig } from "@/data/site";
+import { extractHostname } from "@/lib/format";
 
 export const OG_SIZE = {
   width: 1200,
@@ -92,7 +93,7 @@ export function renderOgCard({ kicker, title, subtitle, meta }: OgCardOptions) {
           }}
         >
           <span style={{ color: "#EFECE6" }}>{siteConfig.name}</span>
-          <span>joanboix.dev</span>
+          <span>{extractHostname(siteConfig.url)}</span>
         </div>
       </div>
     ),
