@@ -7,7 +7,8 @@ export function GET() {
     {
       siteName: siteConfig.name,
       siteUrl: siteConfig.url,
-      description: siteConfig.tagline,
+      description:
+        "Essays, personal reflections, and software engineering notes by Joan Boix.",
     },
     getAllPosts()
   );

@@ -13,7 +13,7 @@ import { PageHeader } from "@/components/ui/page-header";
 export const metadata: Metadata = {
   title: "Blog",
   description:
-    "Engineering notes, software architecture essays, and practical web development write-ups.",
+    "Essays, personal reflections, software engineering notes, and writing on life outside of tech.",
   alternates: { canonical: "/blog" },
 };
 
@@ -30,7 +30,7 @@ export default function BlogIndexPage() {
       <PageHeader
         kicker="~/blog"
         title="Writing"
-        description="Notes on software engineering, web development, and tools I build."
+        description="Personal reflections, essays on topics outside of tech, and notes on software engineering."
         action={
           <Link
             href="/rss.xml"

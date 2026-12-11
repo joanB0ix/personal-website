@@ -32,7 +32,7 @@ export const siteConfig = {
   resumeUrl: undefined as string | undefined,
   tagline:
     "Software engineer building full-stack web apps and AWS backend services.",
-  bio: "Full-stack engineer on the Amazon Business registration team in Madrid. Most days I work across React, TypeScript, Java, Spring Boot, and AWS, and I publish personal builds and engineering notes here as they ship.",
+  bio: "Full-stack engineer on the Amazon Business registration team in Madrid. Most days I work with React, TypeScript, Java, Spring Boot, and AWS, and I use this site to share projects and write about software, personal reflections, and life outside of tech.",
   now: [
     {
       label: "work",
@@ -40,7 +40,7 @@ export const siteConfig = {
     },
     {
       label: "building",
-      text: "Writing architecture specs for Folio, a local-first desktop writing app in Rust for long-form structured projects.",
+      text: "Prototyping new personal software projects outside of work. Public repos and write-ups go up once they are ready.",
       link: {
         label: "github",
         href: "https://github.com/joanB0ix",
@@ -49,7 +49,7 @@ export const siteConfig = {
     },
     {
       label: "writing",
-      text: "Putting together first notes on multi-region AWS services and building software with AI agents.",
+      text: "Drafting my first posts here: a mix of software engineering notes, personal reflections, and topics outside of tech.",
       link: {
         label: "rss.xml",
         href: "/rss.xml",

@@ -23,7 +23,7 @@ export default async function BlogOpenGraphImage({
     return renderOgCard({
       kicker: "~/blog",
       title: "Article not found",
-      subtitle: "Engineering notes and essays.",
+      subtitle: "Essays, personal reflections, and engineering notes.",
     });
   }
 
