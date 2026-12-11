@@ -32,6 +32,24 @@ describe("interactive components", () => {
     );
   });
 
+  it("renders CopyEmailButton in compact variant for the spine utility bar", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+
+    render(<CopyEmailButton email="joan@example.com" variant="compact" />);
+    await user.click(screen.getByRole("button", { name: "joan@example.com" }));
+    expect(writeText).toHaveBeenCalledWith("joan@example.com");
+    expect(screen.getByText("copied joan@example.com")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open mail client" })).toHaveAttribute(
+      "href",
+      "mailto:joan@example.com"
+    );
+  });
+
   it("renders ShareBar with encoded share links and copies current URL", async () => {
     const user = userEvent.setup();
     const writeText = vi.fn().mockResolvedValue(undefined);

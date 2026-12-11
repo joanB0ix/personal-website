@@ -24,6 +24,8 @@ describe("command palette pure logic", () => {
 
   it("includes pages, posts, projects, and actions", () => {
     expect(items.some((i) => i.id === "nav-home")).toBe(true);
+    expect(items.some((i) => i.id === "nav-now")).toBe(true);
+    expect(items.some((i) => i.id === "nav-experience")).toBe(true);
     expect(items.some((i) => i.id === "post-rust-cli")).toBe(true);
     expect(items.some((i) => i.id === "project-scribe")).toBe(true);
     expect(items.some((i) => i.id === "action-copy-email" && i.subtitle === "joan@example.com")).toBe(true);

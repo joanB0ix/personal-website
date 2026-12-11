@@ -191,7 +191,7 @@ body {
   }
 }
 
-/* Native <dialog> command palette — mandatory scroll containment & top-layer styling */
+/* Native <dialog> command palette - scroll containment & top-layer styling */
 dialog.command-dialog {
   margin: min(14vh, 7.5rem) auto auto;
   padding: 0;
@@ -441,5 +441,76 @@ dialog::backdrop {
 @supports (color: light-dark(white, black)) {
   [data-rehype-pretty-code-figure] code span {
     color: light-dark(var(--shiki-light), var(--shiki-dark));
+  }
+}
+
+/* Split-spine scrollspy indicator & native <details> disclosure transitions */
+.spine-scrollspy {
+  scroll-target-group: auto;
+}
+
+.spine-scrollspy a .spine-nav-indicator {
+  display: inline-block;
+  width: 0.5rem;
+  height: 1.5px;
+  background-color: var(--border-strong);
+  transition: width 160ms ease, background-color 160ms ease;
+}
+
+.spine-scrollspy a:is(:target-current, .target-current) {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.spine-scrollspy a:is(:target-current, .target-current) .spine-nav-index {
+  color: var(--accent);
+}
+
+.spine-scrollspy a:is(:target-current, .target-current) .spine-nav-indicator {
+  width: 1rem;
+  background-color: var(--accent);
+}
+
+details.experience-disclosure > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+details.experience-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.experience-disclosure .disclosure-chevron {
+  transform: rotate(-90deg);
+}
+
+details.experience-disclosure[open] .disclosure-chevron {
+  transform: rotate(0deg);
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details.experience-disclosure .disclosure-chevron {
+    transition: transform 180ms ease, color 180ms ease;
+  }
+}
+
+details.experience-disclosure::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+details.experience-disclosure:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details.experience-disclosure::details-content {
+    transition:
+      block-size 220ms ease-in-out,
+      content-visibility 220ms ease-in-out,
+      display 220ms ease-in-out;
+    transition-behavior: allow-discrete;
   }
 }

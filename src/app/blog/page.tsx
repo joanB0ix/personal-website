@@ -4,6 +4,10 @@ import { Rss } from "lucide-react";
 import { getAllPosts, getAllTags } from "@/lib/content";
 import { formatDisplayDate } from "@/lib/format";
 import { BlogList } from "@/components/blog-list";
+import { IdentitySpine } from "@/components/layout/identity-spine";
+import { SplitShell } from "@/components/layout/split-shell";
+import { buildIdentitySpineProps } from "@/components/layout/spine-props";
+import { SiteFooter } from "@/components/site-footer";
 import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata: Metadata = {
@@ -19,9 +23,10 @@ export default function BlogIndexPage() {
     formattedDate: formatDisplayDate(post.date),
   }));
   const tags = getAllTags();
+  const spineProps = buildIdentitySpineProps({ pathname: "/blog" });
 
   return (
-    <div className="mx-auto max-w-3xl px-5 pt-14 pb-8 sm:px-6 sm:pt-18">
+    <SplitShell spine={<IdentitySpine {...spineProps} />} footer={<SiteFooter />}>
       <PageHeader
         kicker="~/blog"
         title="Writing"
@@ -29,6 +34,7 @@ export default function BlogIndexPage() {
         action={
           <Link
             href="/rss.xml"
+            prefetch={false}
             className="inline-flex items-center gap-1.5 rounded-md border border-border bg-bg-subtle px-3 py-1.5 font-mono text-xs text-fg-muted transition-colors hover:border-border-strong hover:text-accent"
           >
             <Rss className="h-3.5 w-3.5" aria-hidden="true" />
@@ -38,6 +44,6 @@ export default function BlogIndexPage() {
       />
 
       <BlogList posts={posts} tags={tags} />
-    </div>
+    </SplitShell>
   );
 }

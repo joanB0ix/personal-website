@@ -132,11 +132,20 @@ describe("App Router pages, metadata, feeds, and OG routes", () => {
     mockGetProjectBySlug.mockReturnValue(null);
   });
 
-  it("renders HomePage, ProjectsPage, BlogIndexPage, and NotFound cleanly", () => {
+  it("renders HomePage (empty and populated), ProjectsPage, BlogIndexPage, and NotFound cleanly", () => {
     const { unmount } = render(<HomePage />);
     expect(screen.getByRole("heading", { level: 1, name: "Joan Boix" })).toBeInTheDocument();
-    expect(screen.getByText("// in progress")).toBeInTheDocument();
+    expect(screen.getByText("work")).toBeInTheDocument();
+    expect(screen.queryByText("// in progress")).not.toBeInTheDocument();
+    expect(screen.queryByText("// no posts yet")).not.toBeInTheDocument();
     unmount();
+
+    mockGetFeaturedProjects.mockReturnValue([SAMPLE_PROJECT]);
+    mockGetAllPosts.mockReturnValue([SAMPLE_POST]);
+    const h2 = render(<HomePage />);
+    expect(screen.getByText("Scribe RS")).toBeInTheDocument();
+    expect(screen.getByText("Multi-Region AWS Failover")).toBeInTheDocument();
+    h2.unmount();
 
     mockGetAllProjects.mockReturnValue([SAMPLE_PROJECT]);
     const p1 = render(<ProjectsPage />);
@@ -224,7 +233,7 @@ describe("App Router pages, metadata, feeds, and OG routes", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: "Scribe RS" })
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /live demo/i })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /live demo/i })).toHaveLength(2);
   });
 
   it("generates robots, sitemap, RSS response, and OG images", async () => {

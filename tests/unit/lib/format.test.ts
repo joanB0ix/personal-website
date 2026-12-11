@@ -5,6 +5,7 @@ import {
   escapeXml,
   extractHostname,
   formatDisplayDate,
+  formatTimeInZone,
   normalizeBaseUrl,
   resolveSiteUrl,
 } from "@/lib/format";
@@ -25,6 +26,17 @@ describe("format utilities", () => {
 
     it("returns the original string for invalid dates", () => {
       expect(formatDisplayDate("not-a-date")).toBe("not-a-date");
+    });
+  });
+
+  describe("formatTimeInZone", () => {
+    it("formats winter CET and summer CEST Madrid times in 24-hour format", () => {
+      expect(formatTimeInZone(new Date("2026-12-11T20:50:00Z"), "Europe/Madrid")).toBe(
+        "21:50 CET"
+      );
+      expect(formatTimeInZone(new Date("2026-07-11T20:50:00Z"), "Europe/Madrid")).toBe(
+        "22:50 CEST"
+      );
     });
   });
 

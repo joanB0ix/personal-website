@@ -3,45 +3,50 @@ import { cn } from "@/lib/format";
 import { SectionHeader } from "@/components/section-header";
 import { ExternalLink } from "@/components/ui/external-link";
 import { TagBadge } from "@/components/ui/tag-badge";
+import { EarlierRolesDisclosure } from "@/components/sections/earlier-roles-disclosure";
 
 interface ExperienceTimelineProps {
+  index?: string;
   items: readonly ExperienceItem[];
   resumeUrl?: string;
 }
 
 export function ExperienceTimeline({
+  index = "02",
   items,
   resumeUrl,
 }: ExperienceTimelineProps) {
+  const hasFeaturedFlag = items.some((item) => item.featured !== undefined);
+  const featuredItems = hasFeaturedFlag
+    ? items.filter((item) => item.featured !== false)
+    : items;
+  const earlierItems = items.filter((item) => item.featured === false);
+
   return (
     <section
       id="experience"
+      tabIndex={-1}
       aria-label="Experience"
-      className="scroll-mt-20 py-12"
+      className="scroll-mt-12 py-12 focus:outline-none"
     >
       <SectionHeader
-        index="01"
+        index={index}
         label="experience"
         actionHref={resumeUrl}
         actionLabel={resumeUrl ? "resume.pdf" : undefined}
       />
 
       <ol className="space-y-12">
-        {items.map((item) => {
-          const hasMultipleRoles = item.roles.length > 1;
-          return (
-            <li
-              key={`${item.company}-${item.period}`}
-              className="grid gap-3 sm:grid-cols-[150px_1fr] sm:gap-8"
-            >
-              <div className="font-mono text-xs text-fg-subtle sm:pt-1">
-                <div>{item.period}</div>
-                <div className="mt-0.5 text-[11px]">{item.location}</div>
-              </div>
+        {featuredItems.map((item) => {
+          const companyStack = Array.from(
+            new Set(item.roles.flatMap((role) => role.stack))
+          );
 
-              <div>
+          return (
+            <li key={`${item.company}-${item.period}`}>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                  <h3 className="font-serif text-xl font-medium tracking-tight text-fg">
+                  <h3 className="font-serif text-2xl font-medium tracking-tight text-fg">
                     {item.url ? (
                       <ExternalLink
                         href={item.url}
@@ -60,73 +65,70 @@ export function ExperienceTimeline({
                   ) : null}
                 </div>
 
-                <div
-                  className={cn(
-                    hasMultipleRoles
-                      ? "mt-4 space-y-7 border-l border-border pl-5"
-                      : "mt-2 space-y-4"
-                  )}
-                >
-                  {item.roles.map((role, roleIdx) => (
-                    <div
-                      key={`${role.title}-${role.period}`}
-                      className="relative"
-                    >
-                      {hasMultipleRoles ? (
-                        <span
-                          className={cn(
-                            "absolute top-1.5 -left-[25px] h-2 w-2 rounded-full border",
-                            roleIdx === 0
-                              ? "border-accent bg-accent"
-                              : "border-border-strong bg-bg"
-                          )}
-                          aria-hidden="true"
-                        />
-                      ) : null}
+                <span className="font-mono text-xs tabular-nums text-fg-subtle">
+                  {item.period} · {item.location}
+                </span>
+              </div>
 
-                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                        <h4 className="text-[15px] font-medium text-fg">
-                          {role.title}
-                        </h4>
-                        <span className="font-mono text-[11px] text-fg-subtle">
-                          {[
-                            hasMultipleRoles ? role.period : null,
-                            role.workMode ?? null,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </span>
-                      </div>
+              <div className="mt-5 space-y-8 border-l border-border pl-5">
+                {item.roles.map((role, roleIdx) => (
+                  <div
+                    key={`${role.title}-${role.period}`}
+                    className="relative"
+                  >
+                    <span
+                      className={cn(
+                        "absolute top-1.5 -left-[25px] h-2 w-2 rounded-full border",
+                        roleIdx === 0
+                          ? "border-accent bg-accent"
+                          : "border-border-strong bg-bg"
+                      )}
+                      aria-hidden="true"
+                    />
 
-                      <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">
-                        {role.summary}
-                      </p>
-
-                      <ul className="mt-3 space-y-2 text-sm leading-relaxed text-fg-muted">
-                        {role.highlights.map((bullet) => (
-                          <li key={bullet} className="flex gap-2.5">
-                            <span
-                              className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent"
-                              aria-hidden="true"
-                            />
-                            <span>{bullet}</span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      <div className="mt-3.5 flex flex-wrap gap-1.5">
-                        {role.stack.map((tech) => (
-                          <TagBadge key={tech}>{tech}</TagBadge>
-                        ))}
-                      </div>
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                      <h4 className="text-[15px] font-medium text-fg">
+                        {role.title}
+                      </h4>
+                      <span className="font-mono text-[11px] tabular-nums text-fg-subtle">
+                        {[role.period, role.workMode]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
                     </div>
+
+                    <ul className="mt-3.5 space-y-3">
+                      {role.highlights.map((highlight) => (
+                        <li
+                          key={highlight.label}
+                          className="grid gap-1 sm:grid-cols-[132px_1fr] sm:gap-4"
+                        >
+                          <span className="font-mono text-[11px] text-accent sm:pt-0.5">
+                            {highlight.label}
+                          </span>
+                          <span className="text-sm leading-relaxed text-fg-muted">
+                            {highlight.text}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+
+              {companyStack.length > 0 ? (
+                <div className="mt-5 flex flex-wrap gap-1.5 pl-5">
+                  {companyStack.map((tech) => (
+                    <TagBadge key={tech}>{tech}</TagBadge>
                   ))}
                 </div>
-              </div>
+              ) : null}
             </li>
           );
         })}
       </ol>
+
+      <EarlierRolesDisclosure items={earlierItems} />
     </section>
   );
 }

@@ -1,54 +1,41 @@
 import type { ProjectMeta } from "@/lib/content";
 import { SectionHeader } from "@/components/section-header";
 import { ProjectListItem } from "@/components/sections/project-list-item";
-import { EmptyState } from "@/components/ui/empty-state";
-import { ExternalLink } from "@/components/ui/external-link";
 
 interface SelectedProjectsProps {
+  index?: string;
   projects: readonly ProjectMeta[];
-  githubUrl: string;
 }
 
 export function SelectedProjects({
+  index = "03",
   projects,
-  githubUrl,
 }: SelectedProjectsProps) {
+  if (projects.length === 0) return null;
+
   return (
     <section
       id="projects"
+      tabIndex={-1}
       aria-label="Selected Projects"
-      className="scroll-mt-20 py-12"
+      className="scroll-mt-12 py-12 focus:outline-none"
     >
       <SectionHeader
-        index="02"
+        index={index}
         label="selected projects"
         actionHref="/projects"
         actionLabel="all projects"
       />
 
-      {projects.length === 0 ? (
-        <EmptyState label="in progress">
-          No projects posted here yet. I am working on new personal builds and
-          will add them as they ship. In the meantime, you can check my{" "}
-          <ExternalLink
-            href={githubUrl}
-            className="text-fg underline decoration-accent underline-offset-4 transition-colors hover:text-accent"
-          >
-            GitHub
-          </ExternalLink>
-          .
-        </EmptyState>
-      ) : (
-        <ul className="divide-y divide-border border-b border-border">
-          {projects.map((project) => (
-            <ProjectListItem
-              key={project.slug}
-              project={project}
-              variant="compact"
-            />
-          ))}
-        </ul>
-      )}
+      <ul className="divide-y divide-border border-b border-border">
+        {projects.map((project) => (
+          <ProjectListItem
+            key={project.slug}
+            project={project}
+            variant="compact"
+          />
+        ))}
+      </ul>
     </section>
   );
 }

@@ -47,11 +47,16 @@ describe("shared UI primitives", () => {
     expect(screen.getByRole("link", { name: "RSS" })).toBeInTheDocument();
   });
 
-  it("renders SectionHeader with optional action link", () => {
+  it("renders SectionHeader with optional action link or meta", () => {
     const { rerender } = render(<SectionHeader index="01" label="experience" />);
     expect(screen.getByText("01")).toBeInTheDocument();
     expect(screen.getByText("experience")).toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
+
+    rerender(
+      <SectionHeader index="01" label="now" meta="madrid · active" />
+    );
+    expect(screen.getByText("madrid · active")).toBeInTheDocument();
 
     rerender(
       <SectionHeader

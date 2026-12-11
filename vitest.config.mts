@@ -24,6 +24,7 @@ export default defineConfig({
         "src/app/globals.css",
         "src/**/*.d.ts",
         "src/lib/content/types.ts",
+        "src/lib/site-types.ts",
       ],
       thresholds: {
         statements: 95,

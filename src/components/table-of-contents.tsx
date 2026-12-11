@@ -17,7 +17,9 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
       .map((heading) => document.getElementById(heading.id))
       .filter((el): el is HTMLElement => el !== null);
 
-    if (elements.length === 0) return;
+    if (elements.length === 0 || typeof IntersectionObserver === "undefined") {
+      return;
+    }
 
     const visibleIds = new Set<string>();
     const observer = new IntersectionObserver(
@@ -51,35 +53,37 @@ export function TableOfContents({ headings }: TableOfContentsProps) {
     : (headings[0]?.id ?? "");
 
   return (
-    <aside aria-label="Table of contents" className="hidden xl:block">
-      <div className="sticky top-24 border-l border-border pl-4">
-        <div className="mb-3 font-mono text-[11px] uppercase tracking-wider text-fg-subtle">
-          on this page
-        </div>
-        <ul className="space-y-2 text-xs leading-snug">
-          {headings.map((heading) => {
-            const isActive = resolvedActiveId === heading.id;
-            return (
-              <li
-                key={heading.id}
-                className={heading.level === 3 ? "pl-3" : undefined}
-              >
-                <a
-                  href={`#${heading.id}`}
-                  className={cn(
-                    "block transition-colors",
-                    isActive
-                      ? "font-medium text-accent"
-                      : "text-fg-subtle hover:text-fg"
-                  )}
-                >
-                  {heading.text}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+    <nav
+      aria-label="Table of contents"
+      className="mt-6 border-t border-border pt-5"
+    >
+      <div className="mb-3 font-mono text-[11px] uppercase tracking-wider text-fg-subtle">
+        on this page
       </div>
-    </aside>
+      <ul className="space-y-2 border-l border-border pl-3.5 text-xs leading-snug">
+        {headings.map((heading) => {
+          const isActive = resolvedActiveId === heading.id;
+          return (
+            <li
+              key={heading.id}
+              className={heading.level === 3 ? "pl-3" : undefined}
+            >
+              <a
+                href={`#${heading.id}`}
+                aria-current={isActive ? "true" : undefined}
+                className={cn(
+                  "block transition-colors",
+                  isActive
+                    ? "font-medium text-accent"
+                    : "text-fg-subtle hover:text-fg"
+                )}
+              >
+                {heading.text}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }

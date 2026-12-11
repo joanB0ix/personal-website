@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/data/site";
 import { getAllProjects } from "@/lib/content";
-import { PageHeader } from "@/components/ui/page-header";
+import { IdentitySpine } from "@/components/layout/identity-spine";
+import { SplitShell } from "@/components/layout/split-shell";
+import { buildIdentitySpineProps } from "@/components/layout/spine-props";
+import { ProjectListItem } from "@/components/sections/project-list-item";
+import { SiteFooter } from "@/components/site-footer";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ExternalLink } from "@/components/ui/external-link";
-import { ProjectListItem } from "@/components/sections/project-list-item";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -15,9 +19,10 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   const projects = getAllProjects();
+  const spineProps = buildIdentitySpineProps({ pathname: "/projects" });
 
   return (
-    <div className="mx-auto max-w-3xl px-5 pt-14 pb-8 sm:px-6 sm:pt-18">
+    <SplitShell spine={<IdentitySpine {...spineProps} />} footer={<SiteFooter />}>
       <PageHeader
         kicker="~/projects"
         title="Projects"
@@ -47,6 +52,6 @@ export default function ProjectsPage() {
           ))}
         </ul>
       )}
-    </div>
+    </SplitShell>
   );
 }

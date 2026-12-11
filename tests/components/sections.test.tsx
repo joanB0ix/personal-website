@@ -1,12 +1,13 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { siteConfig } from "@/data/site";
-import { HeroMasthead } from "@/components/sections/hero-masthead";
+import { EarlierRolesDisclosure } from "@/components/sections/earlier-roles-disclosure";
 import { ExperienceTimeline } from "@/components/sections/experience-timeline";
+import { NowSection } from "@/components/sections/now-section";
 import { ProjectListItem } from "@/components/sections/project-list-item";
-import { SelectedProjects } from "@/components/sections/selected-projects";
 import { RecentWriting } from "@/components/sections/recent-writing";
-import { ContactSection } from "@/components/sections/contact-section";
+import { SelectedProjects } from "@/components/sections/selected-projects";
 import type { BlogPostMeta, ProjectMeta } from "@/lib/content";
 
 const SAMPLE_PROJECTS: ProjectMeta[] = [
@@ -62,31 +63,31 @@ const SAMPLE_POSTS: BlogPostMeta[] = [
 ];
 
 describe("home and portfolio sections", () => {
-  it("renders HeroMasthead with name, role, tagline, and quick links", () => {
-    render(
-      <HeroMasthead
-        name={siteConfig.name}
-        role={siteConfig.role}
-        location={siteConfig.location}
-        availability={siteConfig.availability}
-        tagline={siteConfig.tagline}
-        about={siteConfig.about}
-      />
-    );
+  it("renders NowSection with status rows and inline links", () => {
+    render(<NowSection index="01" items={siteConfig.now} />);
 
-    expect(
-      screen.getByRole("heading", { level: 1, name: siteConfig.name })
-    ).toBeInTheDocument();
-    expect(screen.getByText(siteConfig.role)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /explore projects/i })).toBeInTheDocument();
+    expect(screen.getByText("now")).toBeInTheDocument();
+    expect(screen.getByText("work")).toBeInTheDocument();
+    expect(screen.getByText("building")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /github/i })).toHaveAttribute(
+      "target",
+      "_blank"
+    );
+    expect(screen.getByRole("link", { name: /rss\.xml/i })).toHaveAttribute(
+      "href",
+      "/rss.xml"
+    );
   });
 
-  it("renders ExperienceTimeline with grouped roles and optional resume link", () => {
+  it("renders ExperienceTimeline featured roles, deduplicated stack, and optional resume link", () => {
     const { rerender } = render(
       <ExperienceTimeline items={siteConfig.experience} />
     );
+
     expect(screen.getByText("Software Development Engineer II")).toBeInTheDocument();
     expect(screen.getByText("Software Development Engineer I")).toBeInTheDocument();
+    expect(screen.getByText("unauth browsing")).toBeInTheDocument();
+    expect(screen.getByText("HP")).toBeInTheDocument();
     expect(screen.getByText("Cleverpy")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /resume\.pdf/i })).not.toBeInTheDocument();
 
@@ -97,6 +98,41 @@ describe("home and portfolio sections", () => {
       "href",
       "/resume.pdf"
     );
+  });
+
+  it("toggles EarlierRolesDisclosure items individually and with expand/collapse all", async () => {
+    const user = userEvent.setup();
+    const earlier = siteConfig.experience.filter((item) => item.featured === false);
+
+    const { container, rerender } = render(
+      <EarlierRolesDisclosure items={earlier} />
+    );
+
+    const detailsList = Array.from(container.querySelectorAll("details"));
+    expect(detailsList).toHaveLength(3);
+    const toggleBtn = screen.getByRole("button", { name: "expand all" });
+    expect(toggleBtn).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(toggleBtn);
+    expect(detailsList.every((d) => d.open)).toBe(true);
+    expect(
+      screen.getByRole("button", { name: "collapse all" })
+    ).toHaveAttribute("aria-expanded", "true");
+
+    await user.click(screen.getByRole("button", { name: "collapse all" }));
+    expect(detailsList.every((d) => !d.open)).toBe(true);
+
+    // Individual summary toggle
+    const hpSummary = detailsList[0].querySelector("summary")!;
+    await user.click(hpSummary);
+    expect(detailsList[0].open).toBe(true);
+    expect(screen.getByRole("button", { name: "expand all" })).toHaveAttribute(
+      "aria-expanded",
+      "false"
+    );
+
+    rerender(<EarlierRolesDisclosure items={[]} />);
+    expect(container.firstChild).toBeNull();
   });
 
   it("renders ProjectListItem in compact and detailed variants across link types", () => {
@@ -120,44 +156,26 @@ describe("home and portfolio sections", () => {
     expect(screen.getByText("Plain Project")).toBeInTheDocument();
   });
 
-  it("renders SelectedProjects empty and populated states", () => {
-    const { rerender } = render(
-      <SelectedProjects projects={[]} githubUrl="https://github.com/joanB0ix" />
+  it("hides SelectedProjects when empty and renders when populated", () => {
+    const { container, rerender } = render(
+      <SelectedProjects projects={[]} />
     );
-    expect(screen.getByText("// in progress")).toBeInTheDocument();
+    expect(container.firstChild).toBeNull();
 
     rerender(
-      <SelectedProjects
-        projects={SAMPLE_PROJECTS.slice(0, 2)}
-        githubUrl="https://github.com/joanB0ix"
-      />
+      <SelectedProjects index="03" projects={SAMPLE_PROJECTS.slice(0, 2)} />
     );
+    expect(screen.getByText("03")).toBeInTheDocument();
     expect(screen.getByText("Scribe RS")).toBeInTheDocument();
   });
 
-  it("renders RecentWriting empty and populated states", () => {
-    const { rerender } = render(<RecentWriting posts={[]} />);
-    expect(screen.getByText("// no posts yet")).toBeInTheDocument();
+  it("hides RecentWriting when empty and renders when populated", () => {
+    const { container, rerender } = render(<RecentWriting posts={[]} />);
+    expect(container.firstChild).toBeNull();
 
-    rerender(<RecentWriting posts={SAMPLE_POSTS} />);
+    rerender(<RecentWriting index="04" posts={SAMPLE_POSTS} />);
+    expect(screen.getByText("04")).toBeInTheDocument();
     expect(screen.getByText("First Engineering Post")).toBeInTheDocument();
     expect(screen.getByText("#aws")).toBeInTheDocument();
-  });
-
-  it("renders ContactSection with and without resumeUrl", () => {
-    const { rerender } = render(
-      <ContactSection email={siteConfig.email} socials={siteConfig.socials} />
-    );
-    expect(screen.getByText("in/joanboixavalos")).toBeInTheDocument();
-    expect(screen.queryByText("download pdf")).not.toBeInTheDocument();
-
-    rerender(
-      <ContactSection
-        email={siteConfig.email}
-        socials={siteConfig.socials}
-        resumeUrl="/resume.pdf"
-      />
-    );
-    expect(screen.getByText("download pdf")).toBeInTheDocument();
   });
 });

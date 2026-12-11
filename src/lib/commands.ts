@@ -87,6 +87,24 @@ export function buildPaletteItems(params: {
       href: "/",
     }),
     createPaletteItem({
+      id: "nav-now",
+      label: "Now",
+      subtitle: "~/#now",
+      group: "Pages",
+      icon: "arrow",
+      href: "/#now",
+      keywords: "status current building",
+    }),
+    createPaletteItem({
+      id: "nav-experience",
+      label: "Experience",
+      subtitle: "~/#experience",
+      group: "Pages",
+      icon: "arrow",
+      href: "/#experience",
+      keywords: "work career amazon resume",
+    }),
+    createPaletteItem({
       id: "nav-projects",
       label: "Projects",
       subtitle: "~/projects",
@@ -101,14 +119,7 @@ export function buildPaletteItems(params: {
       group: "Pages",
       icon: "arrow",
       href: "/blog",
-    }),
-    createPaletteItem({
-      id: "nav-contact",
-      label: "Contact",
-      subtitle: "~/#contact",
-      group: "Pages",
-      icon: "arrow",
-      href: "/#contact",
+      keywords: "writing articles notes",
     }),
   ];
 

@@ -11,10 +11,11 @@ import {
 } from "@/lib/content";
 import { buildAbsoluteUrl, formatDisplayDate } from "@/lib/format";
 import { buildStaticSlugParams, isPlaceholderSlug } from "@/lib/routes";
+import { ReadingSpine } from "@/components/layout/reading-spine";
+import { SplitShell } from "@/components/layout/split-shell";
 import { MdxContent } from "@/components/mdx/mdx-content";
 import { ShareBar } from "@/components/share-bar";
-import { TableOfContents } from "@/components/table-of-contents";
-import { BackLink } from "@/components/ui/back-link";
+import { SiteFooter } from "@/components/site-footer";
 import { TagBadge } from "@/components/ui/tag-badge";
 
 interface BlogPostPageProps {
@@ -68,89 +69,100 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   const { prev, next } = getAdjacentPosts(post.slug);
   const canonicalUrl = buildAbsoluteUrl(siteConfig.url, `/blog/${post.slug}`);
+  const formattedDate = formatDisplayDate(post.date);
 
   return (
-    <div className="mx-auto max-w-5xl px-5 pt-12 pb-8 sm:px-6 sm:pt-16">
-      <div className="mx-auto max-w-3xl xl:mx-0 xl:grid xl:max-w-none xl:grid-cols-[minmax(0,46rem)_210px] xl:justify-center xl:gap-12">
-        <article className="min-w-0">
-          <BackLink href="/blog" label="back to writing" />
-
-          <header className="mt-6 border-b border-border pb-8">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-fg-subtle">
-              <time dateTime={post.date}>{formatDisplayDate(post.date)}</time>
-              <span aria-hidden="true">·</span>
-              <span>{post.readingTimeMinutes} min read</span>
-              <span aria-hidden="true">·</span>
-              <span>{post.wordCount} words</span>
-            </div>
-
-            <h1 className="mt-3 font-serif text-4xl font-medium tracking-tight text-fg sm:text-[2.65rem] sm:leading-[1.12]">
-              {post.title}
-            </h1>
-
-            <p className="mt-4 text-base leading-relaxed text-fg-muted">
-              {post.summary}
-            </p>
-
-            {post.tags.length > 0 ? (
-              <div className="mt-5 flex flex-wrap gap-2">
-                {post.tags.map((tag) => (
-                  <TagBadge key={tag}>#{tag}</TagBadge>
-                ))}
-              </div>
-            ) : null}
-          </header>
-
-          <div className="py-10">
-            <MdxContent source={post.content} />
+    <SplitShell
+      spine={
+        <ReadingSpine
+          shortHandle={siteConfig.shortHandle}
+          backHref="/blog"
+          backLabel="back to writing"
+          metaRows={[
+            { label: "published", value: formattedDate },
+            { label: "reading time", value: `${post.readingTimeMinutes} min` },
+            { label: "length", value: `${post.wordCount} words` },
+          ]}
+          badges={post.tags.map((tag) => `#${tag}`)}
+          headings={post.headings}
+        />
+      }
+      footer={<SiteFooter />}
+    >
+      <article className="min-w-0">
+        <header className="border-b border-border pb-8">
+          <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-fg-subtle lg:hidden">
+            <time dateTime={post.date}>{formattedDate}</time>
+            <span aria-hidden="true">·</span>
+            <span>{post.readingTimeMinutes} min read</span>
+            <span aria-hidden="true">·</span>
+            <span>{post.wordCount} words</span>
           </div>
 
-          <ShareBar title={post.title} url={canonicalUrl} />
+          <h1 className="font-serif text-4xl font-medium tracking-tight text-fg sm:text-[2.65rem] sm:leading-[1.12]">
+            {post.title}
+          </h1>
 
-          {prev || next ? (
-            <nav
-              aria-label="Adjacent posts"
-              className="mt-8 grid gap-4 sm:grid-cols-2"
-            >
-              <div>
-                {prev ? (
-                  <Link
-                    href={`/blog/${prev.slug}`}
-                    className="group block rounded-md border border-border p-4 transition-colors hover:border-border-strong hover:bg-bg-subtle/50"
-                  >
-                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-fg-subtle">
-                      <ArrowLeft className="h-3 w-3" aria-hidden="true" />
-                      <span>older</span>
-                    </span>
-                    <div className="mt-1 font-serif text-lg text-fg transition-colors group-hover:text-accent">
-                      {prev.title}
-                    </div>
-                  </Link>
-                ) : null}
-              </div>
+          <p className="mt-4 text-base leading-relaxed text-fg-muted">
+            {post.summary}
+          </p>
 
-              <div>
-                {next ? (
-                  <Link
-                    href={`/blog/${next.slug}`}
-                    className="group block rounded-md border border-border p-4 text-right transition-colors hover:border-border-strong hover:bg-bg-subtle/50"
-                  >
-                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-fg-subtle">
-                      <span>newer</span>
-                      <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                    </span>
-                    <div className="mt-1 font-serif text-lg text-fg transition-colors group-hover:text-accent">
-                      {next.title}
-                    </div>
-                  </Link>
-                ) : null}
-              </div>
-            </nav>
+          {post.tags.length > 0 ? (
+            <div className="mt-5 flex flex-wrap gap-2 lg:hidden">
+              {post.tags.map((tag) => (
+                <TagBadge key={tag}>#{tag}</TagBadge>
+              ))}
+            </div>
           ) : null}
-        </article>
+        </header>
 
-        <TableOfContents headings={post.headings} />
-      </div>
-    </div>
+        <div className="py-10">
+          <MdxContent source={post.content} />
+        </div>
+
+        <ShareBar title={post.title} url={canonicalUrl} />
+
+        {prev || next ? (
+          <nav
+            aria-label="Adjacent posts"
+            className="mt-8 grid gap-4 sm:grid-cols-2"
+          >
+            <div>
+              {prev ? (
+                <Link
+                  href={`/blog/${prev.slug}`}
+                  className="group block rounded-md border border-border p-4 transition-colors hover:border-border-strong hover:bg-bg-subtle/50"
+                >
+                  <span className="inline-flex items-center gap-1 font-mono text-[11px] text-fg-subtle">
+                    <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                    <span>older</span>
+                  </span>
+                  <div className="mt-1 font-serif text-lg text-fg transition-colors group-hover:text-accent">
+                    {prev.title}
+                  </div>
+                </Link>
+              ) : null}
+            </div>
+
+            <div>
+              {next ? (
+                <Link
+                  href={`/blog/${next.slug}`}
+                  className="group block rounded-md border border-border p-4 text-right transition-colors hover:border-border-strong hover:bg-bg-subtle/50"
+                >
+                  <span className="inline-flex items-center gap-1 font-mono text-[11px] text-fg-subtle">
+                    <span>newer</span>
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </span>
+                  <div className="mt-1 font-serif text-lg text-fg transition-colors group-hover:text-accent">
+                    {next.title}
+                  </div>
+                </Link>
+              ) : null}
+            </div>
+          </nav>
+        ) : null}
+      </article>
+    </SplitShell>
   );
 }

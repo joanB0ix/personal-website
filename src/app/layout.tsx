@@ -10,8 +10,6 @@ import {
 } from "@/lib/content";
 import { formatDisplayDate } from "@/lib/format";
 import { buildColorSchemeInitScript } from "@/lib/theme";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
 import { CommandPalette } from "@/components/command-palette";
 import "./globals.css";
 
@@ -101,7 +99,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{ __html: colorSchemeInitScript }}
         />
       </head>
-      <body className="flex min-h-full flex-col bg-bg text-fg">
+      <body className="min-h-full bg-bg text-fg">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:border focus:border-accent focus:bg-bg-elevated focus:px-3 focus:py-1.5 focus:font-mono focus:text-xs focus:text-fg"
@@ -109,13 +107,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
 
-        <SiteHeader shortHandle={siteConfig.shortHandle} />
+        {children}
 
-        <main id="main-content" className="flex-1">
-          {children}
-        </main>
-
-        <SiteFooter />
         <CommandPalette
           email={siteConfig.email}
           posts={posts}
